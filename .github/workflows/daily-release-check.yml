@@ -1,0 +1,117 @@
+name: Daily Fandom Release Check
+
+on:
+  schedule:
+    # Tous les jours à 08:00 UTC (09:00 heure d'hiver en France / 10:00 en heure d'été)
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  check-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch latest release and update Fandom module
+        env:
+          TARGET_REPO: "Laskyyy/Create-Astral"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WIKI_API_URL: ${{ secrets.WIKI_API_URL }}
+          WIKI_USERNAME: ${{ secrets.WIKI_USERNAME }}
+          WIKI_PASSWORD: ${{ secrets.WIKI_PASSWORD }}
+          TARGET_MODULE: "Module:ReleaseData"
+        run: |
+          python - <<'EOF'
+          import http.cookiejar
+          import json
+          import os
+          import urllib.parse
+          import urllib.request
+
+          repo = os.environ["TARGET_REPO"]
+          gh_token = os.environ.get("GITHUB_TOKEN", "")
+          api_url = os.environ["WIKI_API_URL"]
+          username = os.environ["WIKI_USERNAME"]
+          password = os.environ["WIKI_PASSWORD"]
+          target_title = os.environ["TARGET_MODULE"]
+
+          # 1. Récupérer la dernière release sur GitHub
+          gh_req = urllib.request.Request(
+              f"https://api.github.com/repos/{repo}/releases/latest",
+              headers={
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "fandom-daily-release-checker",
+                  **({"Authorization": f"Bearer {gh_token}"} if gh_token else {}),
+              },
+          )
+          with urllib.request.urlopen(gh_req) as resp:
+              release = json.loads(resp.read().decode("utf-8"))
+
+          tag_name = release.get("tag_name") or ""
+          name = release.get("name") or tag_name
+          html_url = release.get("html_url") or ""
+          published_at = release.get("published_at") or ""
+
+          lua_content = (
+              "-- Généré automatiquement par GitHub Actions\n"
+              "return {\n"
+              f"    version = {json.dumps(tag_name)},\n"
+              f"    name = {json.dumps(name)},\n"
+              f"    url = {json.dumps(html_url)},\n"
+              f"    date = {json.dumps(published_at)},\n"
+              "}\n"
+          )
+
+          # 2. Connexion à l'API MediaWiki
+          cj = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+          opener.addheaders = [("User-Agent", "FandomReleaseBot/1.0")]
+
+          def mw_post(data):
+              encoded = urllib.parse.urlencode(data).encode("utf-8")
+              req = urllib.request.Request(api_url, data=encoded)
+              with opener.open(req) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+          login_token = mw_post({
+              "action": "query",
+              "meta": "tokens",
+              "type": "login",
+              "format": "json",
+          })["query"]["tokens"]["logintoken"]
+
+          login_res = mw_post({
+              "action": "login",
+              "lgname": username,
+              "lgpassword": password,
+              "lgtoken": login_token,
+              "format": "json",
+          })
+          if login_res.get("login", {}).get("result") != "Success":
+              raise RuntimeError(f"Échec de connexion MediaWiki : {login_res}")
+
+          csrf_token = mw_post({
+              "action": "query",
+              "meta": "tokens",
+              "format": "json",
+          })["query"]["tokens"]["csrftoken"]
+
+          edit_res = mw_post({
+              "action": "edit",
+              "title": target_title,
+              "text": lua_content,
+              "summary": f"Vérification quotidienne : {tag_name}",
+              "bot": "1",
+              "token": csrf_token,
+              "format": "json",
+          })
+          if edit_res.get("edit", {}).get("result") != "Success":
+              raise RuntimeError(f"Échec de l'édition MediaWiki : {edit_res}")
+
+          print(f"OK : {target_title} -> {tag_name}")
+          EOF
