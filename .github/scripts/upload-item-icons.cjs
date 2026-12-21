@@ -4,10 +4,13 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
-const DEFAULT_REQUEST_INTERVAL_MS = 5000;
+
+const DEFAULT_QUERY_INTERVAL_MS = 2000;
+const DEFAULT_UPLOAD_INTERVAL_MS = 15000;
 const DEFAULT_MAX_RETRIES = 3;
-const DEFAULT_RETRY_BASE_MS = 10000;
-const DEFAULT_RETRY_MAX_MS = 60000;
+const DEFAULT_RETRY_BASE_MS = 30000;
+const DEFAULT_RETRY_MAX_MS = 120000;
+const MAXLAG_SECONDS = 5;
 
 const technicalModels = new Set([
   'amethyst_bud',
@@ -109,12 +112,16 @@ class WikiClient {
     this.password = password;
     this.cookies = new Map();
     this.csrfToken = null;
-    this.requestIntervalMs = envInteger('WIKI_REQUEST_INTERVAL_MS', DEFAULT_REQUEST_INTERVAL_MS);
+    this.queryIntervalMs = envInteger('WIKI_QUERY_INTERVAL_MS', DEFAULT_QUERY_INTERVAL_MS);
+    this.uploadIntervalMs = envInteger('WIKI_UPLOAD_INTERVAL_MS', DEFAULT_UPLOAD_INTERVAL_MS);
     this.maxRetries = envInteger('WIKI_MAX_RETRIES', DEFAULT_MAX_RETRIES);
     this.retryBaseMs = envInteger('WIKI_RETRY_BASE_MS', DEFAULT_RETRY_BASE_MS);
     this.retryMaxMs = envInteger('WIKI_RETRY_MAX_MS', DEFAULT_RETRY_MAX_MS);
-    this.lastRequestAt = 0;
+    this.dryRun = process.env.WIKI_DRY_RUN === '1' || process.env.WIKI_DRY_RUN === 'true';
+    this.lastQueryAt = 0;
+    this.lastUploadAt = 0;
     this.requestQueue = Promise.resolve();
+    this.rateLimits = null;
   }
 
   updateCookies(response) {
@@ -131,15 +138,25 @@ class WikiClient {
     }
   }
 
-  async waitForRequestSlot() {
-    const elapsed = Date.now() - this.lastRequestAt;
-    const wait = Math.max(0, this.requestIntervalMs - elapsed);
-    if (wait > 0) await sleep(wait);
-    this.lastRequestAt = Date.now();
+  async waitForSlot(isUpload) {
+    const interval = isUpload ? this.uploadIntervalMs : this.queryIntervalMs;
+    const lastAt = isUpload ? this.lastUploadAt : this.lastQueryAt;
+    const elapsed = Date.now() - lastAt;
+    const wait = Math.max(0, interval - elapsed);
+    if (wait > 0) {
+      console.log(`Attente de ${Math.ceil(wait / 1000)}s avant la prochaine requête ${isUpload ? 'upload' : 'lecture'}...`);
+      await sleep(wait);
+    }
+    if (isUpload) {
+      this.lastUploadAt = Date.now();
+    } else {
+      this.lastQueryAt = Date.now();
+    }
   }
 
   async sendRequest(params, options) {
-    const headers = { 'User-Agent': 'CreateAstralItemIconBot/1.0' };
+    const isUpload = options.createFormData !== undefined;
+    const headers = { 'User-Agent': 'CreateAstralItemIconBot/1.0 (https://github.com/DooDye-dev/Create-Astral-bot-unofficial)' };
     if (this.cookies.size > 0) {
       headers.Cookie = [...this.cookies]
         .map(([name, value]) => `${name}=${value}`)
@@ -150,11 +167,12 @@ class WikiClient {
     if (options.createFormData) {
       body = await options.createFormData();
     } else {
-      body = new URLSearchParams(params);
+      const paramsWithMaxlag = { ...params, maxlag: String(MAXLAG_SECONDS) };
+      body = new URLSearchParams(paramsWithMaxlag);
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
 
-    await this.waitForRequestSlot();
+    await this.waitForSlot(isUpload);
     const response = await fetch(this.apiUrl, { method: 'POST', headers, body });
     this.updateCookies(response);
     const text = await response.text();
@@ -171,6 +189,9 @@ class WikiClient {
     if (response.status === 429 || apiError?.code === 'ratelimited') {
       const detail = apiError?.info ? `: ${apiError.info}` : '';
       throw new WikiApiError(`Rate limit Fandom${detail}`, 'ratelimited', response.status, retryAfterMs);
+    }
+    if (apiError?.code === 'maxlag') {
+      throw new WikiApiError(`Serveur wiki occupé (maxlag): ${apiError.info}`, 'maxlag', response.status, retryAfterMs);
     }
     if (apiError) {
       throw new WikiApiError(
@@ -201,7 +222,7 @@ class WikiClient {
         try {
           return await this.sendRequest(params, options);
         } catch (error) {
-          const retryable = error.code === 'ratelimited' || error.status === 429;
+          const retryable = error.code === 'ratelimited' || error.status === 429 || error.code === 'maxlag';
           if (!retryable || retries >= this.maxRetries) throw error;
           const backoff = Math.min(this.retryMaxMs, this.retryBaseMs * (2 ** retries));
           const delay = Math.max(backoff, error.retryAfterMs || 0);
@@ -250,6 +271,27 @@ class WikiClient {
     this.csrfToken = csrfToken;
   }
 
+  async checkRateLimits() {
+    try {
+      const response = await this.request({
+        action: 'query',
+        meta: 'userinfo',
+        uiprop: 'ratelimits',
+        format: 'json',
+      });
+      const limits = response.query?.userinfo?.ratelimits;
+      if (limits) {
+        this.rateLimits = limits;
+        console.log('Rate limits du compte wiki:');
+        for (const [action, limit] of Object.entries(limits)) {
+          console.log(`  ${action}: ${JSON.stringify(limit)}`);
+        }
+      }
+    } catch (error) {
+      console.warn(`Impossible de récupérer les rate limits: ${error.message}`);
+    }
+  }
+
   async findExistingFiles(entries) {
     const existing = new Set();
     for (let start = 0; start < entries.length; start += 50) {
@@ -281,6 +323,10 @@ class WikiClient {
   }
 
   async upload(entry) {
+    if (this.dryRun) {
+      console.log(`[DRY-RUN] Simulation upload: File:${entry.filename}`);
+      return;
+    }
     const response = await this.request({}, {
       createFormData: async () => {
         const form = new FormData();
@@ -358,6 +404,12 @@ async function main() {
   for (const entry of entries) await fs.access(entry.filePath);
 
   const client = new WikiClient(apiUrl, username, password);
+  if (client.dryRun) {
+    console.log('Mode DRY-RUN activé: aucun upload réel ne sera effectué');
+  }
+
+  await client.checkRateLimits();
+
   const existingFiles = await client.findExistingFiles(entries);
   const pendingEntries = [];
   const existing = [];
@@ -373,7 +425,10 @@ async function main() {
   const failures = [];
   const notAttempted = [];
   if (pendingEntries.length > 0) {
-    await client.login();
+    if (!client.dryRun) {
+      await client.login();
+    }
+    console.log(`${pendingEntries.length} fichier(s) à envoyer`);
     for (let index = 0; index < pendingEntries.length; index += 1) {
       const entry = pendingEntries[index];
       try {
@@ -402,6 +457,7 @@ async function main() {
 
   const uploadManifest = {
     version,
+    dryRun: client.dryRun,
     uploaded: uploaded.length,
     failed: failures.length,
     existing: existing.length,
@@ -412,6 +468,7 @@ async function main() {
     notAttemptedItems: notAttempted,
     failures,
     skippedItems: skipped,
+    rateLimits: client.rateLimits,
   };
   await fs.writeFile(
     path.join(outputDirectory, 'wiki-upload-manifest.json'),
