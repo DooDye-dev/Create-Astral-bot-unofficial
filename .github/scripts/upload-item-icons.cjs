@@ -4,6 +4,7 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
+const WIKI_REQUEST_INTERVAL_MS = 1100;
 
 const technicalModels = new Set([
   'amethyst_bud',
@@ -95,7 +96,14 @@ class WikiClient {
       body = new URLSearchParams(params);
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
+    const elapsed = Date.now() - (this.lastRequestAt || 0);
+    const wait = Math.max(0, WIKI_REQUEST_INTERVAL_MS - elapsed);
 
+    if (wait > 0) {
+      await new Promise(resolve => setTimeout(resolve, wait));
+    }
+
+    this.lastRequestAt = Date.now();
     const response = await fetch(this.apiUrl, { method: 'POST', headers, body });
     this.updateCookies(response);
     const text = await response.text();
