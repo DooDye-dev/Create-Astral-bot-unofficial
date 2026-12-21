@@ -4,7 +4,7 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
-const WIKI_REQUEST_INTERVAL_MS = 1100;
+const WIKI_REQUEST_INTERVAL_MS = 2100;
 
 const technicalModels = new Set([
   'amethyst_bud',
