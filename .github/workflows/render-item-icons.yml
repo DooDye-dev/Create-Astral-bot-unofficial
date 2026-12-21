@@ -16,6 +16,11 @@ on:
         required: false
         default: false
         type: boolean
+      dry_run:
+        description: "Mode simulation: vérifier les fichiers existants sans upload"
+        required: false
+        default: true
+        type: boolean
 
 jobs:
   render:
@@ -43,6 +48,9 @@ jobs:
           WIKI_API_URL: ${{ secrets.WIKI_API_URL }}
           WIKI_USERNAME: ${{ secrets.WIKI_USERNAME }}
           WIKI_PASSWORD: ${{ secrets.WIKI_PASSWORD }}
+          WIKI_DRY_RUN: ${{ inputs.dry_run }}
+          WIKI_UPLOAD_INTERVAL_MS: "15000"
+          WIKI_QUERY_INTERVAL_MS: "2000"
         run: node .github/scripts/upload-item-icons.cjs
       - name: Upload icons
         if: always()
