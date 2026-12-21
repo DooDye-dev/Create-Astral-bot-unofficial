@@ -4,7 +4,10 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
-const WIKI_REQUEST_INTERVAL_MS = 2100;
+const DEFAULT_REQUEST_INTERVAL_MS = 5000;
+const DEFAULT_MAX_RETRIES = 3;
+const DEFAULT_RETRY_BASE_MS = 10000;
+const DEFAULT_RETRY_MAX_MS = 60000;
 
 const technicalModels = new Set([
   'amethyst_bud',
@@ -58,6 +61,47 @@ function getWikiFilename(id, lang) {
   return `${name}.png`;
 }
 
+function sleep(milliseconds) {
+  return new Promise(resolve => setTimeout(resolve, milliseconds));
+}
+
+function envInteger(name, fallback, minimum = 0) {
+  const raw = process.env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < minimum) {
+    throw new Error(`${name} doit être un entier supérieur ou égal à ${minimum}`);
+  }
+  return value;
+}
+
+function parseRetryAfter(value) {
+  if (!value) return null;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds)) return Math.max(0, seconds * 1000);
+  const date = Date.parse(value);
+  if (!Number.isNaN(date)) return Math.max(0, date - Date.now());
+  return null;
+}
+
+function canonicalFileName(title) {
+  const value = String(title || '').trim();
+  const separator = value.indexOf(':');
+  const withoutNamespace = separator === -1 ? value : value.slice(separator + 1);
+  const normalized = withoutNamespace.replace(/_/g, ' ').trim();
+  return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+}
+
+class WikiApiError extends Error {
+  constructor(message, code, status = null, retryAfterMs = null) {
+    super(message);
+    this.name = 'WikiApiError';
+    this.code = code;
+    this.status = status;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+
 class WikiClient {
   constructor(apiUrl, username, password) {
     this.apiUrl = apiUrl;
@@ -65,6 +109,12 @@ class WikiClient {
     this.password = password;
     this.cookies = new Map();
     this.csrfToken = null;
+    this.requestIntervalMs = envInteger('WIKI_REQUEST_INTERVAL_MS', DEFAULT_REQUEST_INTERVAL_MS);
+    this.maxRetries = envInteger('WIKI_MAX_RETRIES', DEFAULT_MAX_RETRIES);
+    this.retryBaseMs = envInteger('WIKI_RETRY_BASE_MS', DEFAULT_RETRY_BASE_MS);
+    this.retryMaxMs = envInteger('WIKI_RETRY_MAX_MS', DEFAULT_RETRY_MAX_MS);
+    this.lastRequestAt = 0;
+    this.requestQueue = Promise.resolve();
   }
 
   updateCookies(response) {
@@ -81,7 +131,14 @@ class WikiClient {
     }
   }
 
-  async request(params = {}, options = {}) {
+  async waitForRequestSlot() {
+    const elapsed = Date.now() - this.lastRequestAt;
+    const wait = Math.max(0, this.requestIntervalMs - elapsed);
+    if (wait > 0) await sleep(wait);
+    this.lastRequestAt = Date.now();
+  }
+
+  async sendRequest(params, options) {
     const headers = { 'User-Agent': 'CreateAstralItemIconBot/1.0' };
     if (this.cookies.size > 0) {
       headers.Cookie = [...this.cookies]
@@ -90,35 +147,73 @@ class WikiClient {
     }
 
     let body;
-    if (options.formData) {
-      body = options.formData;
+    if (options.createFormData) {
+      body = await options.createFormData();
     } else {
       body = new URLSearchParams(params);
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
-    const elapsed = Date.now() - (this.lastRequestAt || 0);
-    const wait = Math.max(0, WIKI_REQUEST_INTERVAL_MS - elapsed);
 
-    if (wait > 0) {
-      await new Promise(resolve => setTimeout(resolve, wait));
-    }
-
-    this.lastRequestAt = Date.now();
+    await this.waitForRequestSlot();
     const response = await fetch(this.apiUrl, { method: 'POST', headers, body });
     this.updateCookies(response);
     const text = await response.text();
-    let result;
+    let result = null;
+    let invalidJson = false;
     try {
       result = JSON.parse(text);
     } catch {
-      throw new Error(`Réponse API wiki invalide (HTTP ${response.status})`);
+      invalidJson = true;
+    }
+
+    const apiError = result?.error;
+    const retryAfterMs = parseRetryAfter(response.headers.get('retry-after'));
+    if (response.status === 429 || apiError?.code === 'ratelimited') {
+      const detail = apiError?.info ? `: ${apiError.info}` : '';
+      throw new WikiApiError(`Rate limit Fandom${detail}`, 'ratelimited', response.status, retryAfterMs);
+    }
+    if (apiError) {
+      throw new WikiApiError(
+        `API wiki ${apiError.code}: ${apiError.info}`,
+        apiError.code,
+        response.status,
+        retryAfterMs
+      );
     }
     if (!response.ok) {
-      throw new Error(`API wiki HTTP ${response.status}`);
+      throw new WikiApiError(
+        `API wiki HTTP ${response.status}`,
+        `http-${response.status}`,
+        response.status,
+        retryAfterMs
+      );
     }
-    if (result.error) {
-      throw new Error(`API wiki ${result.error.code}: ${result.error.info}`);
+    if (invalidJson) {
+      throw new Error(`Réponse API wiki invalide (HTTP ${response.status})`);
     }
+    return result;
+  }
+
+  async request(params = {}, options = {}) {
+    const execute = async () => {
+      let retries = 0;
+      while (true) {
+        try {
+          return await this.sendRequest(params, options);
+        } catch (error) {
+          const retryable = error.code === 'ratelimited' || error.status === 429;
+          if (!retryable || retries >= this.maxRetries) throw error;
+          const backoff = Math.min(this.retryMaxMs, this.retryBaseMs * (2 ** retries));
+          const delay = Math.max(backoff, error.retryAfterMs || 0);
+          retries += 1;
+          console.warn(`Rate limit Fandom : nouvelle tentative ${retries}/${this.maxRetries} dans ${Math.ceil(delay / 1000)} s`);
+          await sleep(delay);
+        }
+      }
+    };
+
+    const result = this.requestQueue.then(execute, execute);
+    this.requestQueue = result.catch(() => {});
     return result;
   }
 
@@ -155,23 +250,62 @@ class WikiClient {
     this.csrfToken = csrfToken;
   }
 
-  async upload(entry) {
-    const form = new FormData();
-    form.append('action', 'upload');
-    form.append('format', 'json');
-    form.append('filename', entry.filename);
-    form.append('comment', `Icone Minecraft ${version} - ${entry.id}`);
-    form.append('token', this.csrfToken);
-    form.append(
-      'file',
-      new Blob([await fs.readFile(entry.filePath)], { type: 'image/png' }),
-      entry.filename
-    );
+  async findExistingFiles(entries) {
+    const existing = new Set();
+    for (let start = 0; start < entries.length; start += 50) {
+      const batch = entries.slice(start, start + 50);
+      const response = await this.request({
+        action: 'query',
+        format: 'json',
+        formatversion: '2',
+        prop: 'imageinfo',
+        titles: batch.map(entry => `File:${entry.filename}`).join('|'),
+      });
+      const pageData = response.query?.pages;
+      const pages = Array.isArray(pageData) ? pageData : Object.values(pageData || {});
+      const seen = new Set();
+      for (const page of pages) {
+        const filename = canonicalFileName(page.title);
+        const isMissing = Object.prototype.hasOwnProperty.call(page, 'missing');
+        const isInvalid = Object.prototype.hasOwnProperty.call(page, 'invalid');
+        seen.add(filename);
+        if (!isMissing && !isInvalid) existing.add(filename);
+      }
+      for (const entry of batch) {
+        if (!seen.has(canonicalFileName(entry.filename))) {
+          throw new Error(`Réponse de vérification incomplète pour ${entry.filename}`);
+        }
+      }
+    }
+    return existing;
+  }
 
-    const response = await this.request({}, { formData: form });
+  async upload(entry) {
+    const response = await this.request({}, {
+      createFormData: async () => {
+        const form = new FormData();
+        form.append('action', 'upload');
+        form.append('format', 'json');
+        form.append('filename', entry.filename);
+        form.append('comment', `Icone Minecraft ${version} - ${entry.id}`);
+        form.append('token', this.csrfToken);
+        form.append(
+          'file',
+          new Blob([await fs.readFile(entry.filePath)], { type: 'image/png' }),
+          entry.filename
+        );
+        return form;
+      },
+    });
     if (response.upload?.result !== 'Success') {
+      const warningCodes = Object.keys(response.upload?.warnings || {});
+      const hasExistingWarning = warningCodes.includes('exists') || warningCodes.includes('nochange');
+      const code = response.upload?.error?.code ||
+        (hasExistingWarning ? 'fileexists-forbidden' : warningCodes[0]) ||
+        response.upload?.result ||
+        'upload_failed';
       const reason = response.upload?.message || response.upload?.result || 'réponse invalide';
-      throw new Error(reason);
+      throw new WikiApiError(reason, code);
     }
   }
 }
@@ -224,19 +358,45 @@ async function main() {
   for (const entry of entries) await fs.access(entry.filePath);
 
   const client = new WikiClient(apiUrl, username, password);
-  await client.login();
+  const existingFiles = await client.findExistingFiles(entries);
+  const pendingEntries = [];
+  const existing = [];
+  for (const entry of entries) {
+    if (existingFiles.has(canonicalFileName(entry.filename))) {
+      existing.push(entry.filename);
+    } else {
+      pendingEntries.push(entry);
+    }
+  }
 
   const uploaded = [];
   const failures = [];
-  for (const entry of entries) {
-    try {
-      await client.upload(entry);
-      uploaded.push(entry.filename);
-      console.log(`Envoyé: File:${entry.filename}`);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      failures.push({ id: entry.id, filename: entry.filename, error: message });
-      console.error(`Échec pour File:${entry.filename}: ${message}`);
+  const notAttempted = [];
+  if (pendingEntries.length > 0) {
+    await client.login();
+    for (let index = 0; index < pendingEntries.length; index += 1) {
+      const entry = pendingEntries[index];
+      try {
+        await client.upload(entry);
+        uploaded.push(entry.filename);
+        console.log(`Envoyé: File:${entry.filename}`);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (['fileexists-forbidden', 'fileexists', 'exists'].includes(error.code)) {
+          existing.push(entry.filename);
+          console.log(`Ignoré (existe déjà): File:${entry.filename}`);
+          continue;
+        }
+        failures.push({ id: entry.id, filename: entry.filename, error: message });
+        console.error(`Échec pour File:${entry.filename}: ${message}`);
+        if (error.code === 'ratelimited' || error.status === 429) {
+          for (const remaining of pendingEntries.slice(index + 1)) {
+            notAttempted.push(remaining.filename);
+          }
+          console.error('Arrêt des uploads restants à cause du rate limit Fandom');
+          break;
+        }
+      }
     }
   }
 
@@ -244,8 +404,12 @@ async function main() {
     version,
     uploaded: uploaded.length,
     failed: failures.length,
+    existing: existing.length,
+    notAttempted: notAttempted.length,
     skipped: skipped.length,
     items: uploaded,
+    existingItems: existing,
+    notAttemptedItems: notAttempted,
     failures,
     skippedItems: skipped,
   };
@@ -254,9 +418,9 @@ async function main() {
     `${JSON.stringify(uploadManifest, null, 2)}\n`
   );
 
-  console.log(`Envoi terminé: ${uploaded.length} réussi(s), ${failures.length} échec(s), ${skipped.length} modèle(s) technique(s) ignoré(s)`);
-  if (failures.length > 0) {
-    throw new Error(`${failures.length} fichier(s) n'ont pas pu être envoyés`);
+  console.log(`Envoi terminé: ${uploaded.length} envoyé(s), ${existing.length} déjà présent(s), ${failures.length} échec(s), ${notAttempted.length} non tenté(s), ${skipped.length} modèle(s) technique(s) ignoré(s)`);
+  if (failures.length > 0 || notAttempted.length > 0) {
+    throw new Error(`${failures.length} échec(s) et ${notAttempted.length} fichier(s) non tenté(s)`);
   }
 }
 
@@ -267,4 +431,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { getWikiFilename, isTechnicalModel };
+module.exports = { getWikiFilename, isTechnicalModel, WikiClient, canonicalFileName };
