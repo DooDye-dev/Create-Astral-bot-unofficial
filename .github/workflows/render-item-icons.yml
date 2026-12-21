@@ -1,0 +1,54 @@
+name: Render Minecraft item icons
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_filter:
+        description: "Filtre optionnel sur les identifiants (ex. oak_button)"
+        required: false
+        type: string
+      item_limit:
+        description: "Nombre maximal d'items pour un test (vide = tous)"
+        required: false
+        type: string
+      upload_to_wiki:
+        description: "Envoyer les PNG au wiki avec les secrets WIKI_*"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12
+      - name: Install renderer dependencies
+        run: npm install --no-save --no-package-lock --omit=optional minerender@2.1.0-alpha.177 playwright@1.51.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Render item icons
+        env:
+          ITEM_FILTER: ${{ inputs.item_filter }}
+          ITEM_LIMIT: ${{ inputs.item_limit }}
+        run: node .github/scripts/render-item-icons.cjs
+      - name: Upload icons to wiki
+        if: ${{ inputs.upload_to_wiki && success() }}
+        env:
+          WIKI_API_URL: ${{ secrets.WIKI_API_URL }}
+          WIKI_USERNAME: ${{ secrets.WIKI_USERNAME }}
+          WIKI_PASSWORD: ${{ secrets.WIKI_PASSWORD }}
+        run: node .github/scripts/upload-item-icons.cjs
+      - name: Upload icons
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: minecraft-1.18.2-item-icons-512
+          path: output/item-icons-512
+          if-no-files-found: error
+          retention-days: 7
