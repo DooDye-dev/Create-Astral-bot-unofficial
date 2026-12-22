@@ -1,0 +1,43 @@
+-- ============================================================================
+-- Module:Inventory slot/Items
+-- Base de donnees centrale des items du wiki Create Astral.
+--
+-- Cette base rassemble toutes les informations sur les items :
+--   - mod        : nom du mod (affiche en bleu italique dans le tooltip Jade)
+--   - name       : nom d'affichage (page wiki locale)
+--   - link       : page locale custom (defaut : [[name]])
+--   - url        : URL externe (exception, prioritaire sur link)
+--   - food       : donnees AppleSkin { hunger = number, saturation = number }
+--   - rotten     : true pour les items pourris (ex: Rotten Flesh)
+--   - kubeTooltip: lignes de tooltip KubeJS, separees par '/'
+--                  Les codes couleur Minecraft (&a, &7, &c...) sont conserves.
+--                  Ex: "&7Timestop I/&7Upgrade: &a2x"
+--
+-- La cle de chaque entree est l'ID officiel de l'item : namespace:item
+--   Ex: minecraft:apple, createastral:swift_andesite
+--
+-- Structure : return { [id] = { ... }, ... }
+-- ============================================================================
+
+return {
+	-- ===== Vanilla Minecraft =====
+	-- Ex: ["minecraft:apple"] = { name = "Apple", food = { hunger = 4, saturation = 0.3 } },
+	
+	-- ===== Create Astral =====
+	-- Ex: ["createastral:swift_andesite"] = {
+	-- 	mod = "Create Astral",
+	-- 	kubeTooltip = "&aShift for details",
+	-- },
+	-- Ex: ["createastral:cogwheel_skull"] = {
+	-- 	mod = "Create Astral",
+	-- 	kubeTooltip = "&7Timestop I",
+	-- },
+	-- Ex: ["createastral:t1_upgrade"] = {
+	-- 	mod = "Create Astral",
+	-- 	kubeTooltip = "&7Drawer Slot capacity: &a2x",
+	-- },
+	-- Ex: ["createastral:orcane"] = {
+	-- 	mod = "Create Astral",
+	-- 	kubeTooltip = "&6Line 1/&fLine 2",
+	-- },
+}
