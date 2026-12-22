@@ -44,7 +44,7 @@ jobs:
         with:
           node-version: 22.12
       - name: Install renderer dependencies
-        run: npm install --no-save --no-package-lock --omit=optional minerender@2.1.0-alpha.177 playwright@1.51.1
+        run: npm install --no-save --no-package-lock --omit=optional minerender@2.1.0-alpha.177 playwright@1.51.1 pngjs@7.0.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Render item icons
