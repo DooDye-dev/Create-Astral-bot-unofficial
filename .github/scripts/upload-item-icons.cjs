@@ -312,6 +312,7 @@ class WikiClient {
       console.log(`[DRY-RUN] Simulation upload: File:${entry.filename}`);
       return { skipped: true };
     }
+    const isBannerPattern = entry.id.endsWith('_banner_pattern');
     const response = await this.request({}, {
       createFormData: async () => {
         const form = new FormData();
@@ -320,6 +321,9 @@ class WikiClient {
         form.append('filename', entry.filename);
         form.append('comment', `Icone Minecraft ${version} - ${entry.id}`);
         form.append('token', this.csrfToken);
+        if (isBannerPattern) {
+          form.append('ignorewarnings', '1');
+        }
         form.append(
           'file',
           new Blob([await fs.readFile(entry.filePath)], { type: 'image/png' }),
