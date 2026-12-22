@@ -4,8 +4,7 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
-const failedUploadsFile = path.resolve('.github/failed-uploads.txt');
-const failedIdsFile = path.resolve('.github/failed-ids.txt');
+const fragileIdsFile = path.resolve('.github/fragile-ids.txt');
 
 const DEFAULT_QUERY_INTERVAL_MS = 2000;
 const DEFAULT_UPLOAD_INTERVAL_MS = 2000;
@@ -408,7 +407,7 @@ async function main() {
   }
 
   const testSend = envBoolean('WIKI_TEST_SEND');
-  const retryFailed = envBoolean('WIKI_RETRY_FAILED');
+  const fragileOnly = envBoolean('WIKI_FRAGILE_ONLY');
 
   const manifest = JSON.parse(
     await fs.readFile(path.join(outputDirectory, 'manifest.json'), 'utf8')
@@ -424,15 +423,15 @@ async function main() {
   const lang = await langResponse.json();
 
   let failedIds = null;
-  if (retryFailed) {
+  if (fragileOnly) {
     try {
-      const content = await fs.readFile(failedIdsFile, 'utf8');
+      const content = await fs.readFile(fragileIdsFile, 'utf8');
       failedIds = new Set(
         content.split('\n').map(line => line.trim()).filter(line => line.length > 0)
       );
-      console.log(`Mode RETRY ÉCHECS: ${failedIds.size} item(s) en échec précédemment`);
+      console.log(`Mode FRAGILE: ${fragileIds.size} item(s) fragile(s)`);
     } catch {
-      console.warn('Aucun fichier .github/failed-ids.txt trouvé, tous les fichiers seront traités');
+      console.warn('Aucun fichier .github/fragile-ids.txt trouvé, tous les fichiers seront traités');
     }
   }
 
@@ -527,12 +526,6 @@ async function main() {
     path.join(outputDirectory, 'wiki-upload-manifest.json'),
     `${JSON.stringify(uploadManifest, null, 2)}\n`
   );
-
-  const remainingFailures = allFailures.map(f => f.filename);
-  const remainingFailureIds = allFailures.map(f => f.id);
-  await fs.writeFile(failedUploadsFile, `${remainingFailures.join('\n')}\n`);
-  await fs.writeFile(failedIdsFile, `${remainingFailureIds.join('\n')}\n`);
-  console.log(`Échecs sauvegardés : ${remainingFailures.length} fichier(s) dans .github/failed-uploads.txt, ${remainingFailureIds.length} id(s) dans .github/failed-ids.txt`);
 
   console.log(`\nEnvoi terminé: ${allUploaded.length} envoyé(s), ${existing.length} déjà présent(s)/doublon(s), ${allFailures.length} échec(s), ${allNotAttempted.length} non tenté(s)`);
 

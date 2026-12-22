@@ -7,22 +7,22 @@ const version = '1.18.2';
 const size = 512;
 const outputDirectory = path.resolve('output/item-icons-512');
 const listUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/models/item/_list.json`;
-const failedIdsFile = path.resolve('.github/failed-ids.txt');
+const fragileIdsFile = path.resolve('.github/fragile-ids.txt');
 const colorsFile = path.resolve('.github/spawn-egg-colors.json');
 const baseTextureUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/textures/item/spawn_egg.png`;
 const overlayTextureUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/textures/item/spawn_egg_overlay.png`;
 
 function selectedItemIds(list) {
-  if (process.env.RETRY_FAILED === '1' || process.env.RETRY_FAILED === 'true') {
+  if (process.env.FRAGILE_ONLY === '1' || process.env.FRAGILE_ONLY === 'true') {
     try {
-      const content = require('node:fs').readFileSync(failedIdsFile, 'utf8');
+      const content = require('node:fs').readFileSync(fragileIdsFile, 'utf8');
       const ids = content.split('\n').map(line => line.trim()).filter(line => line.length > 0);
       if (ids.length > 0) {
-        console.log(`Mode RETRY: rendu de ${ids.length} item(s) en échec précédemment`);
+        console.log(`Mode FRAGILE: rendu de ${ids.length} item(s) fragile(s)`);
         return ids;
       }
     } catch {
-      console.warn('Aucun .github/failed-ids.txt trouvé, rendu de tous les items');
+      console.warn('Aucun .github/fragile-ids.txt trouvé, rendu de tous les items');
     }
   }
   const files = Array.isArray(list.files) ? list.files : [];

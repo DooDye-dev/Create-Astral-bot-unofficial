@@ -26,8 +26,8 @@ on:
         required: false
         default: false
         type: boolean
-      retry_failed:
-        description: "Envoyer uniquement les fichiers en échec du run précédent (ne rend que ces items)"
+      fragile_only:
+        description: "Envoyer uniquement les fichiers fragiles (duplicate) — ne rend que ces items"
         required: false
         default: false
         type: boolean
@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     permissions:
-      contents: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,7 +51,7 @@ jobs:
         env:
           ITEM_FILTER: ${{ inputs.item_filter }}
           ITEM_LIMIT: ${{ inputs.item_limit }}
-          RETRY_FAILED: ${{ inputs.retry_failed }}
+          FRAGILE_ONLY: ${{ inputs.fragile_only }}
         run: node .github/scripts/render-item-icons.cjs
       - name: Upload icons to wiki
         if: ${{ inputs.upload_to_wiki && success() }}
@@ -61,18 +61,10 @@ jobs:
           WIKI_PASSWORD: ${{ secrets.WIKI_PASSWORD }}
           WIKI_DRY_RUN: ${{ inputs.dry_run }}
           WIKI_TEST_SEND: ${{ inputs.test_send }}
-          WIKI_RETRY_FAILED: ${{ inputs.retry_failed }}
+          WIKI_FRAGILE_ONLY: ${{ inputs.fragile_only }}
           WIKI_UPLOAD_INTERVAL_MS: "2000"
           WIKI_QUERY_INTERVAL_MS: "2000"
         run: node .github/scripts/upload-item-icons.cjs
-      - name: Commit failed uploads list
-        if: ${{ inputs.upload_to_wiki && success() }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .github/failed-uploads.txt .github/failed-ids.txt
-          git commit -m "chore: update failed uploads list" || echo "No changes to commit"
-          git push
       - name: Upload icons
         if: always()
         uses: actions/upload-artifact@v4
