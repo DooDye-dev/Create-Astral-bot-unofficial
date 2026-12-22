@@ -6,7 +6,7 @@ const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
 
 const DEFAULT_QUERY_INTERVAL_MS = 2000;
-const DEFAULT_UPLOAD_INTERVAL_MS = 15000;
+const DEFAULT_UPLOAD_INTERVAL_MS = 2000;
 const DEFAULT_MAX_RETRIES = 3;
 const DEFAULT_RETRY_BASE_MS = 30000;
 const DEFAULT_RETRY_MAX_MS = 120000;

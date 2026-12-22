@@ -49,7 +49,7 @@ jobs:
           WIKI_USERNAME: ${{ secrets.WIKI_USERNAME }}
           WIKI_PASSWORD: ${{ secrets.WIKI_PASSWORD }}
           WIKI_DRY_RUN: ${{ inputs.dry_run }}
-          WIKI_UPLOAD_INTERVAL_MS: "15000"
+          WIKI_UPLOAD_INTERVAL_MS: "2000"
           WIKI_QUERY_INTERVAL_MS: "2000"
         run: node .github/scripts/upload-item-icons.cjs
       - name: Upload icons
