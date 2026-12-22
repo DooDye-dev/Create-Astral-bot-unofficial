@@ -21,6 +21,11 @@ on:
         required: false
         default: true
         type: boolean
+      test_send:
+        description: "Test d'envoi: limiter à 30 fichiers"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   render:
@@ -49,6 +54,7 @@ jobs:
           WIKI_USERNAME: ${{ secrets.WIKI_USERNAME }}
           WIKI_PASSWORD: ${{ secrets.WIKI_PASSWORD }}
           WIKI_DRY_RUN: ${{ inputs.dry_run }}
+          WIKI_TEST_SEND: ${{ inputs.test_send }}
           WIKI_UPLOAD_INTERVAL_MS: "2000"
           WIKI_QUERY_INTERVAL_MS: "2000"
         run: node .github/scripts/upload-item-icons.cjs
