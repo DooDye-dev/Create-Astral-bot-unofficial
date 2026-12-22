@@ -429,7 +429,7 @@ async function main() {
       failedIds = new Set(
         content.split('\n').map(line => line.trim()).filter(line => line.length > 0)
       );
-      console.log(`Mode FRAGILE: ${fragileIds.size} item(s) fragile(s)`);
+      console.log(`Mode FRAGILE: ${failedIds.size} item(s) fragile(s)`);
     } catch {
       console.warn('Aucun fichier .github/fragile-ids.txt trouvé, tous les fichiers seront traités');
     }
