@@ -408,6 +408,7 @@ async function main() {
     console.log('Mode DRY-RUN activé: aucun upload réel ne sera effectué');
   }
 
+  await client.login();
   await client.checkRateLimits();
 
   const existingFiles = await client.findExistingFiles(entries);
@@ -425,9 +426,6 @@ async function main() {
   const failures = [];
   const notAttempted = [];
   if (pendingEntries.length > 0) {
-    if (!client.dryRun) {
-      await client.login();
-    }
     console.log(`${pendingEntries.length} fichier(s) à envoyer`);
     for (let index = 0; index < pendingEntries.length; index += 1) {
       const entry = pendingEntries[index];
