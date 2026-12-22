@@ -4,6 +4,7 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
+const failedUploadsFile = path.resolve('.github/failed-uploads.txt');
 
 const DEFAULT_QUERY_INTERVAL_MS = 2000;
 const DEFAULT_UPLOAD_INTERVAL_MS = 2000;
@@ -11,38 +12,14 @@ const DEFAULT_MAX_RETRIES = 3;
 const DEFAULT_RETRY_BASE_MS = 30000;
 const DEFAULT_RETRY_MAX_MS = 120000;
 const MAXLAG_SECONDS = 5;
-
-const technicalModels = new Set([
-  'amethyst_bud',
-  'broken_elytra',
-  'bundle_filled',
-  'crossbow_arrow',
-  'crossbow_firework',
-  'fishing_rod_cast',
-  'generated',
-  'handheld',
-  'handheld_rod',
-  'shield_blocking',
-  'spyglass_in_hand',
-  'trident_in_hand',
-  'trident_throwing',
-]);
+const MAX_PASSES = 3;
+const TEST_SEND_LIMIT = 30;
 
 function titleCase(value) {
   return value
     .split('_')
     .map(part => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
-}
-
-function isTechnicalModel(id) {
-  return technicalModels.has(id) ||
-    /^bow_pulling_\d+$/.test(id) ||
-    /^clock_\d+$/.test(id) ||
-    /^compass_\d+$/.test(id) ||
-    /^crossbow_pulling_\d+$/.test(id) ||
-    /^light_\d+$/.test(id) ||
-    /^template_/.test(id);
 }
 
 function getWikiFilename(id, lang) {
@@ -57,11 +34,13 @@ function getWikiFilename(id, lang) {
   const itemKey = `item.minecraft.${id}`;
   const blockKey = `block.minecraft.${id}`;
   const name = lang[itemKey] || lang[blockKey];
-  if (!name) return null;
-  if (name === '.' || name === '..' || /[\\/#<>\[\]{}|]/.test(name)) {
-    throw new Error(`Nom de fichier invalide pour ${id}: ${name}`);
+  if (name) {
+    if (name === '.' || name === '..' || /[\\/#<>\[\]{}|]/.test(name)) {
+      throw new Error(`Nom de fichier invalide pour ${id}: ${name}`);
+    }
+    return `${name}.png`;
   }
-  return `${name}.png`;
+  return `${titleCase(id)}.png`;
 }
 
 function sleep(milliseconds) {
@@ -76,6 +55,11 @@ function envInteger(name, fallback, minimum = 0) {
     throw new Error(`${name} doit être un entier supérieur ou égal à ${minimum}`);
   }
   return value;
+}
+
+function envBoolean(name) {
+  const raw = process.env[name];
+  return raw === '1' || raw === 'true';
 }
 
 function parseRetryAfter(value) {
@@ -96,12 +80,13 @@ function canonicalFileName(title) {
 }
 
 class WikiApiError extends Error {
-  constructor(message, code, status = null, retryAfterMs = null) {
+  constructor(message, code, status = null, retryAfterMs = null, details = null) {
     super(message);
     this.name = 'WikiApiError';
     this.code = code;
     this.status = status;
     this.retryAfterMs = retryAfterMs;
+    this.details = details;
   }
 }
 
@@ -117,7 +102,7 @@ class WikiClient {
     this.maxRetries = envInteger('WIKI_MAX_RETRIES', DEFAULT_MAX_RETRIES);
     this.retryBaseMs = envInteger('WIKI_RETRY_BASE_MS', DEFAULT_RETRY_BASE_MS);
     this.retryMaxMs = envInteger('WIKI_RETRY_MAX_MS', DEFAULT_RETRY_MAX_MS);
-    this.dryRun = process.env.WIKI_DRY_RUN === '1' || process.env.WIKI_DRY_RUN === 'true';
+    this.dryRun = envBoolean('WIKI_DRY_RUN');
     this.lastQueryAt = 0;
     this.lastUploadAt = 0;
     this.requestQueue = Promise.resolve();
@@ -325,7 +310,7 @@ class WikiClient {
   async upload(entry) {
     if (this.dryRun) {
       console.log(`[DRY-RUN] Simulation upload: File:${entry.filename}`);
-      return;
+      return { skipped: true };
     }
     const response = await this.request({}, {
       createFormData: async () => {
@@ -344,16 +329,73 @@ class WikiClient {
       },
     });
     if (response.upload?.result !== 'Success') {
-      const warningCodes = Object.keys(response.upload?.warnings || {});
-      const hasExistingWarning = warningCodes.includes('exists') || warningCodes.includes('nochange');
-      const code = response.upload?.error?.code ||
-        (hasExistingWarning ? 'fileexists-forbidden' : warningCodes[0]) ||
-        response.upload?.result ||
-        'upload_failed';
-      const reason = response.upload?.message || response.upload?.result || 'réponse invalide';
-      throw new WikiApiError(reason, code);
+      const warnings = response.upload?.warnings || {};
+      const warningCodes = Object.keys(warnings);
+      const warningDetails = warningCodes.map(code => `${code}: ${warnings[code]}`);
+      const isExisting = warningCodes.includes('exists') || warningCodes.includes('nochange');
+      const isDuplicate = warningCodes.includes('duplicate');
+      let code;
+      if (isExisting) {
+        code = 'fileexists-forbidden';
+      } else if (isDuplicate) {
+        code = 'duplicate';
+      } else {
+        code = response.upload?.error?.code || warningCodes[0] || response.upload?.result || 'upload_failed';
+      }
+      const reason = response.upload?.message ||
+        (warningDetails.length > 0 ? warningDetails.join('; ') : response.upload?.result) ||
+        'réponse invalide';
+      throw new WikiApiError(reason, code, null, null, { warnings, result: response.upload?.result });
+    }
+    return { skipped: false };
+  }
+}
+
+async function uploadPass(client, entries, passNumber) {
+  const uploaded = [];
+  const failures = [];
+  const existing = [];
+  const notAttempted = [];
+
+  console.log(`\n=== PASSE ${passNumber}/${MAX_PASSES} : ${entries.length} fichier(s) ===`);
+  for (let index = 0; index < entries.length; index += 1) {
+    const entry = entries[index];
+    try {
+      const result = await client.upload(entry);
+      if (result.skipped) {
+        uploaded.push(entry.filename);
+        console.log(`[DRY-RUN] File:${entry.filename}`);
+      } else {
+        uploaded.push(entry.filename);
+        console.log(`Envoyé: File:${entry.filename}`);
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (['fileexists-forbidden', 'fileexists', 'exists'].includes(error.code)) {
+        existing.push(entry.filename);
+        console.log(`Ignoré (existe déjà): File:${entry.filename}`);
+        continue;
+      }
+      if (error.code === 'duplicate') {
+        existing.push(entry.filename);
+        console.log(`Ignoré (doublon): File:${entry.filename} — ${message}`);
+        continue;
+      }
+      failures.push({ id: entry.id, filename: entry.filename, error: message, code: error.code });
+      console.error(`Échec pour File:${entry.filename}: ${message}`);
+      if (error.details?.warnings) {
+        console.error(`  Warnings: ${JSON.stringify(error.details.warnings)}`);
+      }
+      if (error.code === 'ratelimited' || error.status === 429) {
+        for (const remaining of entries.slice(index + 1)) {
+          notAttempted.push(remaining.filename);
+        }
+        console.error('Arrêt des uploads restants à cause du rate limit Fandom');
+        break;
+      }
     }
   }
+  return { uploaded, failures, existing, notAttempted };
 }
 
 async function main() {
@@ -363,6 +405,9 @@ async function main() {
   if (!apiUrl || !username || !password) {
     throw new Error('WIKI_API_URL, WIKI_USERNAME et WIKI_PASSWORD sont requis');
   }
+
+  const testSend = envBoolean('WIKI_TEST_SEND');
+  const retryFailed = envBoolean('WIKI_RETRY_FAILED');
 
   const manifest = JSON.parse(
     await fs.readFile(path.join(outputDirectory, 'manifest.json'), 'utf8')
@@ -377,20 +422,29 @@ async function main() {
   }
   const lang = await langResponse.json();
 
+  let failedFilenames = null;
+  if (retryFailed) {
+    try {
+      const content = await fs.readFile(failedUploadsFile, 'utf8');
+      failedFilenames = new Set(
+        content.split('\n').map(line => line.trim()).filter(line => line.length > 0)
+      );
+      console.log(`Mode RETRY ÉCHECS: ${failedFilenames.size} fichier(s) en échec précédemment`);
+    } catch {
+      console.warn('Aucun fichier .github/failed-uploads.txt trouvé, tous les fichiers seront traités');
+    }
+  }
+
   const entries = [];
-  const skipped = [];
   const names = new Map();
   for (const id of manifest.items) {
     const filename = getWikiFilename(id, lang);
-    if (!filename) {
-      if (isTechnicalModel(id)) {
-        skipped.push(id);
-        continue;
-      }
-      throw new Error(`Aucun nom affiché trouvé pour ${id}`);
+    if (failedFilenames && !failedFilenames.has(filename)) {
+      continue;
     }
     if (names.has(filename)) {
-      throw new Error(`Nom de fichier dupliqué: ${filename} (${names.get(filename)} et ${id})`);
+      console.warn(`Nom de fichier dupliqué: ${filename} (${names.get(filename)} et ${id}) — ignoré`);
+      continue;
     }
     names.set(filename, id);
     entries.push({
@@ -398,6 +452,11 @@ async function main() {
       filename,
       filePath: path.join(outputDirectory, `${id}.png`),
     });
+  }
+
+  if (testSend) {
+    entries.splice(TEST_SEND_LIMIT);
+    console.log(`Mode TEST D'ENVOI: limité à ${TEST_SEND_LIMIT} fichiers`);
   }
 
   if (entries.length === 0) throw new Error('Aucun fichier à envoyer');
@@ -412,7 +471,7 @@ async function main() {
   await client.checkRateLimits();
 
   const existingFiles = await client.findExistingFiles(entries);
-  const pendingEntries = [];
+  let pendingEntries = [];
   const existing = [];
   for (const entry of entries) {
     if (existingFiles.has(canonicalFileName(entry.filename))) {
@@ -422,50 +481,45 @@ async function main() {
     }
   }
 
-  const uploaded = [];
-  const failures = [];
-  const notAttempted = [];
+  const allUploaded = [];
+  const allFailures = [];
+  const allNotAttempted = [];
+
   if (pendingEntries.length > 0) {
-    console.log(`${pendingEntries.length} fichier(s) à envoyer`);
-    for (let index = 0; index < pendingEntries.length; index += 1) {
-      const entry = pendingEntries[index];
-      try {
-        await client.upload(entry);
-        uploaded.push(entry.filename);
-        console.log(`Envoyé: File:${entry.filename}`);
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        if (['fileexists-forbidden', 'fileexists', 'exists'].includes(error.code)) {
-          existing.push(entry.filename);
-          console.log(`Ignoré (existe déjà): File:${entry.filename}`);
-          continue;
-        }
-        failures.push({ id: entry.id, filename: entry.filename, error: message });
-        console.error(`Échec pour File:${entry.filename}: ${message}`);
-        if (error.code === 'ratelimited' || error.status === 429) {
-          for (const remaining of pendingEntries.slice(index + 1)) {
-            notAttempted.push(remaining.filename);
-          }
-          console.error('Arrêt des uploads restants à cause du rate limit Fandom');
-          break;
-        }
+    let currentEntries = pendingEntries;
+    for (let pass = 1; pass <= MAX_PASSES && currentEntries.length > 0; pass += 1) {
+      const result = await uploadPass(client, currentEntries, pass);
+      allUploaded.push(...result.uploaded);
+      allFailures.push(...result.failures);
+      existing.push(...result.existing);
+      allNotAttempted.push(...result.notAttempted);
+
+      const retryable = result.failures.filter(f =>
+        f.code !== 'fileexists-forbidden' &&
+        f.code !== 'duplicate' &&
+        f.code !== 'ratelimited'
+      );
+      if (retryable.length === 0 || pass === MAX_PASSES) {
+        break;
       }
+      currentEntries = entries.filter(e => retryable.some(f => f.filename === e.filename));
+      console.log(`\n${retryable.length} fichier(s) à retry à la passe suivante`);
+      await sleep(5000);
     }
   }
 
   const uploadManifest = {
     version,
     dryRun: client.dryRun,
-    uploaded: uploaded.length,
-    failed: failures.length,
+    testSend,
+    uploaded: allUploaded.length,
+    failed: allFailures.length,
     existing: existing.length,
-    notAttempted: notAttempted.length,
-    skipped: skipped.length,
-    items: uploaded,
+    notAttempted: allNotAttempted.length,
+    items: allUploaded,
     existingItems: existing,
-    notAttemptedItems: notAttempted,
-    failures,
-    skippedItems: skipped,
+    notAttemptedItems: allNotAttempted,
+    failures: allFailures,
     rateLimits: client.rateLimits,
   };
   await fs.writeFile(
@@ -473,9 +527,30 @@ async function main() {
     `${JSON.stringify(uploadManifest, null, 2)}\n`
   );
 
-  console.log(`Envoi terminé: ${uploaded.length} envoyé(s), ${existing.length} déjà présent(s), ${failures.length} échec(s), ${notAttempted.length} non tenté(s), ${skipped.length} modèle(s) technique(s) ignoré(s)`);
-  if (failures.length > 0 || notAttempted.length > 0) {
-    throw new Error(`${failures.length} échec(s) et ${notAttempted.length} fichier(s) non tenté(s)`);
+  const remainingFailures = allFailures.map(f => f.filename);
+  await fs.writeFile(failedUploadsFile, `${remainingFailures.join('\n')}\n`);
+  console.log(`Échecs sauvegardés dans .github/failed-uploads.txt (${remainingFailures.length} fichier(s))`);
+
+  console.log(`\nEnvoi terminé: ${allUploaded.length} envoyé(s), ${existing.length} déjà présent(s)/doublon(s), ${allFailures.length} échec(s), ${allNotAttempted.length} non tenté(s)`);
+
+  if (allFailures.length > 0) {
+    console.log('\n=== ÉCHECS ===');
+    for (const failure of allFailures) {
+      console.log(`  ❌ File:${failure.filename} (${failure.id}) [${failure.code}]: ${failure.error}`);
+    }
+  }
+  if (allNotAttempted.length > 0) {
+    console.log(`\n=== NON TENTÉS (${allNotAttempted.length}) ===`);
+    for (const filename of allNotAttempted.slice(0, 20)) {
+      console.log(`  ⏭️  File:${filename}`);
+    }
+    if (allNotAttempted.length > 20) {
+      console.log(`  ... et ${allNotAttempted.length - 20} autres`);
+    }
+  }
+
+  if (allFailures.length > 0 || allNotAttempted.length > 0) {
+    throw new Error(`${allFailures.length} échec(s) et ${allNotAttempted.length} fichier(s) non tenté(s)`);
   }
 }
 
@@ -486,4 +561,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { getWikiFilename, isTechnicalModel, WikiClient, canonicalFileName };
+module.exports = { getWikiFilename, WikiClient, canonicalFileName };
