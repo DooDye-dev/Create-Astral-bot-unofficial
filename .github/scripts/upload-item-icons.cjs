@@ -315,7 +315,8 @@ class WikiClient {
     const isBannerPattern = entry.id.endsWith('_banner_pattern');
     const isWaxedCopper = entry.id.includes('waxed_') && entry.id.includes('copper');
     const isStoneVariant = entry.id === 'stone' || entry.id === 'stone_bricks';
-    const needsIgnoreWarnings = isBannerPattern || isWaxedCopper || isStoneVariant;
+    const isInfested = entry.id.startsWith('infested_');
+    const needsIgnoreWarnings = isBannerPattern || isWaxedCopper || isStoneVariant || isInfested;
     const response = await this.request({}, {
       createFormData: async () => {
         const form = new FormData();
