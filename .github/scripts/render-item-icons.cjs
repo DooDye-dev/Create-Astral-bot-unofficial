@@ -113,8 +113,10 @@ async function renderSpawnEgg(id, colors, baseTexture, overlayTexture) {
   const colorInfo = colors[id];
   if (!colorInfo) throw new Error(`Couleurs non trouvées pour ${id}`);
   
-  const base = PNG.sync.read(baseTexture);
-  const overlay = PNG.sync.read(overlayTexture);
+  const base = new PNG({ width: baseTexture.width, height: baseTexture.height });
+  base.data = Buffer.from(baseTexture.data);
+  const overlay = new PNG({ width: overlayTexture.width, height: overlayTexture.height });
+  overlay.data = Buffer.from(overlayTexture.data);
   
   applyTint(base, colorInfo.base);
   applyTint(overlay, colorInfo.overlay);
