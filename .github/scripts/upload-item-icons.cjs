@@ -4,7 +4,6 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
-const fragileUploadsFile = path.resolve('.github/fragile-uploads.txt');
 const fragileIdsFile = path.resolve('.github/fragile-ids.txt');
 
 const DEFAULT_QUERY_INTERVAL_MS = 2000;
@@ -527,12 +526,6 @@ async function main() {
     path.join(outputDirectory, 'wiki-upload-manifest.json'),
     `${JSON.stringify(uploadManifest, null, 2)}\n`
   );
-
-  const remainingFailures = allFailures.map(f => f.filename);
-  const remainingFailureIds = allFailures.map(f => f.id);
-  await fs.writeFile(fragileUploadsFile, `${remainingFailures.join('\n')}\n`);
-  await fs.writeFile(fragileIdsFile, `${remainingFailureIds.join('\n')}\n`);
-  console.log(`Items fragiles sauvegardés : ${remainingFailures.length} fichier(s) dans .github/fragile-uploads.txt, ${remainingFailureIds.length} id(s) dans .github/fragile-ids.txt`);
 
   console.log(`\nEnvoi terminé: ${allUploaded.length} envoyé(s), ${existing.length} déjà présent(s)/doublon(s), ${allFailures.length} échec(s), ${allNotAttempted.length} non tenté(s)`);
 
