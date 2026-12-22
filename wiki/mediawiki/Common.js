@@ -58,6 +58,7 @@ $(function() {
 			
 			var $elem = $(this), title = $elem.attr('data-minetip-title');
 			var rich = $elem.attr('data-minetip-html');
+			var force = $elem.attr('data-minetip-force') === 'true';
 			if (title === undefined) {
 				title = $elem.attr('title');
 				if (title !== undefined) {
@@ -74,14 +75,16 @@ $(function() {
 					}
 					childElem = childElem.firstChild;
 				} while(childElem && childElem.nodeType === 1);
-				if (childTitle === undefined && rich === undefined) {
+				if (childTitle === undefined && rich === undefined && !force) {
 					return;
 				}
 				
 				if (!title) {
 					title = '';
 				}
-				title += $.trim(childTitle.replace(/&/g, '\\&'));
+				if (childTitle !== undefined) {
+					title += $.trim(childTitle.replace(/&/g, '\\&'));
+				}
 				
 				$elem.attr('data-minetip-title', title);
 			}
@@ -91,7 +94,7 @@ $(function() {
 				$elem.data('minetip-ready', true);
 			}
 			
-			if (title === '' && rich === undefined) {
+			if (title === '' && rich === undefined && !force) {
 				return;
 			}
 			if (title === undefined) {

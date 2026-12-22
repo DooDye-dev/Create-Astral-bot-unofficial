@@ -11,7 +11,7 @@ Tous les items sont référencés par leur **ID officiel** (`namespace:item`), p
 - `createastral:swift_andesite`
 - `createastral:cogwheel_skull`
 
-La base de données centrale `Module:Inventory slot/Items` fait la correspondance entre l'ID et les informations d'affichage (nom de page, mod, liens, food, tooltips KubeJS).
+La base de données centrale `Module:Inventory slot/Items` associe chaque ID officiel à ses informations d'affichage (mod, liens, food, images et tooltips KubeJS). Le nom affiché et la page locale par défaut sont déduits de l'ID ; `link` permet de choisir une autre page locale et `url` un lien externe.
 
 ### Fichiers
 
@@ -43,17 +43,38 @@ wiki/
 ```lua
 return {
 	["minecraft:apple"] = {
-		name = "Apple",                          -- nom de page wiki
-		food = { hunger = 4, saturation = 0.3 }, -- AppleSkin
+		mod = "Minecraft",
+		food = { hunger = 4, saturation = 2.4 },
+	},
+	["minecraft:rotten_flesh"] = {
+		mod = "Minecraft",
+		food = { hunger = 4, saturation = 0.8 },
+		rotten = true,
+		kubeTooltip = { "&aCan be smelted into leather." },
 	},
 	["createastral:swift_andesite"] = {
-		mod = "Create Astral",                   -- affiché en tooltip Jade
-		kubeTooltip = "&aShift for details",     -- tooltip KubeJS
+		mod = "Create Astral",
+		kubeTooltip = { "&aPlace below a block to grant it a speed boost…" },
+	},
+	["createastral:copper_chain"] = {
+		mod = "Create Astral",
+		url = "https://minecraft.wiki/w/Copper_chain",
+	},
+	["minecraft:iron_chain"] = {
+		mod = "Minecraft",
+		link = "Chain",
 	},
 	["createastral:some_item"] = {
-		link = "Custom Page",                    -- page locale custom
-		-- ou
-		url = "https://...",                     -- URL externe (prioritaire)
+		mod = "Create Astral",
+		image = "Custom_File_Name",
+	},
+	["createastral:clock"] = {
+		mod = "Create Astral",
+		images = { "Clock_1", "Clock_2", "Clock_3" },
+	},
+	["minecraft:oak_planks"] = {
+		mod = "Minecraft",
+		showTooltip = true,
 	},
 }
 ```
@@ -61,20 +82,21 @@ return {
 ## Tooltips KubeJS
 
 Les tooltips KubeJS sont stockés dans `kubeTooltip` de la base Items :
-- Séparateur de lignes : `/`
-- Codes couleur Minecraft conservés : `&a`, `&7`, `&c`, etc.
-- Convertis en HTML `<br>` dans `data-minetip-html`
+- Chaque entrée du tableau est une ligne ; les lignes sont jointes par `<br>`.
+- Les codes couleur Minecraft sont conservés : `&a`, `&7`, `&c`, etc.
+- Les `/` ne sont pas convertis.
+- La présence de ce champ force l'affichage du tooltip.
 
 Exemples :
 ```lua
 -- Shift tooltip (texte vert)
-kubeTooltip = "&aShift for details"
+kubeTooltip = { "&aShift for details" }
 
 -- Lignes toujours visibles
-kubeTooltip = "&7Timestop I/&7Drawer Slot capacity: &a2x"
+kubeTooltip = { "&7Timestop I", "&7Drawer Slot capacity: &a2x" }
 
 -- Warnings
-kubeTooltip = "&6Warning/&fHandle with care"
+kubeTooltip = { "&6Warning", "&fHandle with care" }
 ```
 
 ## Utilisation dans les templates
@@ -91,6 +113,7 @@ kubeTooltip = "&6Warning/&fHandle with care"
 - [x] Modules Lua réécrits (IDs, bugs corrigés, code legacy supprimé)
 - [x] Common.js / Common.css nettoyés
 - [x] Templates réécrits
-- [x] Squelettes Items.lua et Aliases.lua créés
-- [ ] Base Items remplie avec les données réelles (en attente de l'utilisateur)
-- [ ] Mapping nom → ID généré pour tous les items vanilla et mods
+- [x] Structure Items.lua alignée sur les champs fournis
+- [x] Support de `kubeTooltip`, `image`, `images` et `showTooltip`
+- [ ] Base Items remplie avec les données réelles
+- [ ] Vérification des noms d’affichage pour les items aux noms non dérivables de leur ID

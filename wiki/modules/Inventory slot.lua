@@ -38,6 +38,22 @@ local VANILLA_ICONS = 'https://static.wikia.nocookie.net/createastral/images/f/f
 local APPLESKIN_ICONS = 'https://static.wikia.nocookie.net/createastral/images/2/23/AppleSkin_icons.png/revision/latest?cb=20261222173607&path-prefix=fr'
 local pageName = mw.title.getCurrentTitle().text
 
+local function idToDisplayName( id )
+	if not id:match( ':' ) then
+		return id
+	end
+	local item = id:match( '^[^:]+:(.*)$' ) or id
+	local name = item:gsub( '_', ' ' )
+	name = name:gsub( '(%a)(%a*)', function( first, rest )
+		return first:upper() .. rest
+	end )
+	return name
+end
+
+function p.getItemDisplayName( id )
+	return idToDisplayName( id )
+end
+
 -- Auxilliary functions --
 
 -- Performs a simple recursive clone of a table's values.
@@ -154,45 +170,24 @@ local function makeItem( frame, args )
 	end
 	
 	local title = frame.title or mw.text.trim( args.title or '' )
-	local name = frame.name
+	local id = frame.name
 	local num = frame.num
 	local description = frame.text
-	
-	-- Split the extension out of the frame's name
-	local extension
-	if name:match('%.gif') or name:match('%.png') then
-		extension = name:sub(-4)
-		name = name:sub(0, -5)
-	elseif name:match('%.webp') then
-		extension = '.webp'
-		name = name:sub(0, -6)
-	else
-		extension = '.png'
-	end
-	
-	-- Strip suffixes out
-	for _, suffix in pairs( i18n.suffixes ) do
-		name = name:gsub( ' ' .. suffix .. '$', '' )
-	end
-	
-	-- Items database lookup by official ID (namespace:item)
-	local entry = itemDb[name] or {}
+	local entry = itemDb[id] or {}
 	local mod = entry.mod
-	local displayName = entry.name or name
-	
+	local displayName = idToDisplayName( id )
 	local page = mod and (displayName .. ' - ' .. mod) or displayName
 	
-	local img = args.image or frame.image
+	local img = args.image or frame.image or entry.image
 	if not img or img == '' then
 		img = page
 	end
 	if not img:match('%.[a-zA-Z]+$') then
-		img = img .. extension
+		img = img .. '.png'
 	end
 	
 	local link = args.link or frame.link
 	if not link or link == '' then
-		local lookupName = name:gsub('^' .. i18n.prefixes.damaged .. ' ', '')
 		if entry.url then
 			link = entry.url
 		elseif entry.link then
@@ -200,8 +195,6 @@ local function makeItem( frame, args )
 		else
 			link = displayName
 		end
-	else
-		link = link:gsub('^' .. i18n.prefixes.damaged .. ' ', '')
 	end
 	
 	if link and link:lower() == 'none' then
@@ -211,7 +204,6 @@ local function makeItem( frame, args )
 		link = nil
 	end
 	
-	-- Tooltip titles
 	local formattedTitle
 	local plainTitle
 	if title == '' then
@@ -236,32 +228,35 @@ local function makeItem( frame, args )
 		formattedTitle = ''
 	end
 	
+	local richParts = {}
 	local foodHtml = makeFoodHtml( entry )
-	
-	-- KubeJS tooltip lines stored in the Items database
-	local kubeTooltip = entry.kubeTooltip
-	if kubeTooltip then
-		-- Convert '/' line separators to HTML <br> and force tooltip display
-		local htmlLines = {}
-		for line in kubeTooltip:gmatch( '([^/]+)' ) do
-			htmlLines[#htmlLines + 1] = line
-		end
-		local kubeHtml = table.concat( htmlLines, '<br>' )
-		foodHtml = (foodHtml or '') .. kubeHtml
+	if foodHtml then
+		richParts[#richParts + 1] = foodHtml
 	end
 	
-	-- Jade : mod name in blue italic at the end of the tooltip
+	local kubeTooltip = entry.kubeTooltip
+	if type( kubeTooltip ) == 'table' and #kubeTooltip > 0 then
+		richParts[#richParts + 1] = table.concat( kubeTooltip, '<br>' )
+	end
+	local richHtml = #richParts > 0 and table.concat( richParts, '<br>' ) or nil
+
+	local forceTooltip = entry.showTooltip == true
+	if forceTooltip and not formattedTitle and title:lower() ~= 'none' then
+		formattedTitle = displayName
+	end
+	
 	local hasTooltip = ( formattedTitle ~= nil and formattedTitle ~= '' )
-		or description ~= nil or foodHtml ~= nil
+		or description ~= nil or richHtml ~= nil or forceTooltip
 	if hasTooltip and mod then
 		local modLine = '&9&o' .. mod
-		description = description and ( description .. '/' .. modLine ) or modLine
+		description = description and description ~= '' and (description .. '/' .. modLine) or modLine
 	end
 	
 	item:attr{
 		['data-minetip-title'] = formattedTitle,
 		['data-minetip-text'] = description,
-		['data-minetip-html'] = foodHtml
+		['data-minetip-html'] = richHtml,
+		['data-minetip-force'] = forceTooltip and 'true' or nil
 	}
 	
 	local escapedTitle = ( plainTitle or '' ):gsub( '&', '&#38;' )
@@ -281,7 +276,6 @@ local function makeItem( frame, args )
 	item:addClass( 'invslot-item-image' )
 		:wikitext( '[[File:', img, '|32x32px|link=', link or '', '|alt=', altText, '|', escapedTitle, ']]' )
 	
-	-- Add the stack number, if present in 2-999 range
 	if num and num > 1 and num < 1000 then
 		local isExternal = link and link:match('^https?://')
 		if link then
@@ -312,6 +306,32 @@ local function makeItem( frame, args )
 end
 
 -- Publicly available functions --
+
+local function expandImageFrames( frames )
+	local expanded = { randomise = frames.randomise, animated = frames.animated }
+	for i, frame in ipairs( frames ) do
+		if frame[1] then
+			local subframes = expandImageFrames( frame )
+			expanded[i] = subframes
+			expanded.animated = expanded.animated or subframes.animated
+		else
+			local entry = itemDb[frame.name]
+			if entry and type( entry.images ) == 'table' and #entry.images > 0 then
+				local container = { randomise = frame.randomise, animated = true }
+				for _, image in ipairs( entry.images ) do
+					local imageFrame = cloneTable( frame )
+					imageFrame.image = image
+					container[#container + 1] = imageFrame
+				end
+				expanded[i] = container
+				expanded.animated = true
+			else
+				expanded[i] = frame
+			end
+		end
+	end
+	return expanded
+end
 
 function p.slot( f )
 	local args = f.args or f
@@ -344,10 +364,12 @@ function p.slot( f )
 		return tostring( body )
 	end
 	
+	frames = expandImageFrames( frames )
+
 	local activeFrame = 0
-	if #frames > 1 then
+	if #frames > 1 or frames.animated then
 		body:addClass( 'animated' )
-		activeFrame = frames.randomise == true and random( 2, #frames ) or 1
+		activeFrame = (#frames > 1 and frames.randomise == true) and random( 2, #frames ) or 1
 	end
 	
 	for i, frame in ipairs( frames ) do
@@ -355,7 +377,7 @@ function p.slot( f )
 		if frame[1] then
 			item = body:tag( 'span' ):addClass( 'animated-subframe' )
 			
-			local subActiveFrame = frame.randomise == true and random( 2, #frame ) or 1
+			local subActiveFrame = (#frame > 1 and frame.randomise == true) and random( 2, #frame ) or 1
 			
 			for sI, sFrame in ipairs( frame ) do
 				local sItem = makeItem( sFrame, args )

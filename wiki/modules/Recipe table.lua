@@ -64,9 +64,15 @@ end
 
 -- Creates a link from an item ID, with any prefix moved outside.
 -- Looks up the display name and link target in the Items database.
-function m.itemLink( id )
+function m.itemLink( id, removePrefixes )
 	local entry = itemDb[id] or {}
-	local display = entry.name or id
+	local display = slot.getItemDisplayName( id )
+	if removePrefixes then
+		display = display
+			:gsub( '^' .. prefixes.any .. ' ', '' )
+			:gsub( '^' .. prefixes.matching .. ' ', '' )
+			:gsub( '^%l', string.upper )
+	end
 	
 	-- Search for and remove prefixes
 	local prefix = ''
@@ -200,9 +206,9 @@ function m.makeItemLinks( itemSets, removePrefixes )
 			-- Create the link(s)
 			local disjunctionA, disjunctionB = id:match("(.-) or (.+)")
 			if disjunctionA then
-				linkSet[i2] = m.itemLink( disjunctionA ) .. i18n.setSeparator .. m.itemLink( disjunctionB )
+				linkSet[i2] = m.itemLink( disjunctionA, removePrefixes ) .. i18n.setSeparator .. m.itemLink( disjunctionB, removePrefixes )
 			else
-				linkSet[i2] = m.itemLink( id )
+				linkSet[i2] = m.itemLink( id, removePrefixes )
 			end
 		end
 		links[i] = table.concat( linkSet, i18n.setSeparator .. '<br>' )
