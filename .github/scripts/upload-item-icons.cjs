@@ -313,6 +313,9 @@ class WikiClient {
       return { skipped: true };
     }
     const isBannerPattern = entry.id.endsWith('_banner_pattern');
+    const isWaxedCopper = entry.id.includes('waxed_') && entry.id.includes('copper');
+    const isStoneVariant = entry.id === 'stone' || entry.id === 'stone_bricks';
+    const needsIgnoreWarnings = isBannerPattern || isWaxedCopper || isStoneVariant;
     const response = await this.request({}, {
       createFormData: async () => {
         const form = new FormData();
@@ -321,7 +324,7 @@ class WikiClient {
         form.append('filename', entry.filename);
         form.append('comment', `Icone Minecraft ${version} - ${entry.id}`);
         form.append('token', this.csrfToken);
-        if (isBannerPattern) {
+        if (needsIgnoreWarnings) {
           form.append('ignorewarnings', '1');
         }
         form.append(
