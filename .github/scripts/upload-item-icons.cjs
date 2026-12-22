@@ -474,6 +474,23 @@ async function main() {
   );
 
   console.log(`Envoi terminé: ${uploaded.length} envoyé(s), ${existing.length} déjà présent(s), ${failures.length} échec(s), ${notAttempted.length} non tenté(s), ${skipped.length} modèle(s) technique(s) ignoré(s)`);
+
+  if (failures.length > 0) {
+    console.log('\n=== ÉCHECS ===');
+    for (const failure of failures) {
+      console.log(`  ❌ File:${failure.filename} (${failure.id}): ${failure.error}`);
+    }
+  }
+  if (notAttempted.length > 0) {
+    console.log(`\n=== NON TENTÉS (${notAttempted.length}) ===`);
+    for (const filename of notAttempted.slice(0, 20)) {
+      console.log(`  ⏭️  File:${filename}`);
+    }
+    if (notAttempted.length > 20) {
+      console.log(`  ... et ${notAttempted.length - 20} autres`);
+    }
+  }
+
   if (failures.length > 0 || notAttempted.length > 0) {
     throw new Error(`${failures.length} échec(s) et ${notAttempted.length} fichier(s) non tenté(s)`);
   }
