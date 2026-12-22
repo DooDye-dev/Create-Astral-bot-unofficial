@@ -316,7 +316,12 @@ class WikiClient {
     const isWaxedCopper = entry.id.includes('waxed_') && entry.id.includes('copper');
     const isStoneVariant = entry.id === 'stone' || entry.id === 'stone_bricks';
     const isInfested = entry.id.startsWith('infested_');
-    const needsIgnoreWarnings = isBannerPattern || isWaxedCopper || isStoneVariant || isInfested;
+    const isOtherDuplicate = 
+      entry.id === 'mossy_stone_bricks' ||
+      entry.id === 'oxidized_cut_copper_slab' ||
+      entry.id === 'petrified_oak_slab' ||
+      entry.id.startsWith('weathered_');
+    const needsIgnoreWarnings = isBannerPattern || isWaxedCopper || isStoneVariant || isInfested || isOtherDuplicate;
     const response = await this.request({}, {
       createFormData: async () => {
         const form = new FormData();
