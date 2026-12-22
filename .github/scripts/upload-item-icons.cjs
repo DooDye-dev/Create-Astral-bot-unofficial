@@ -312,6 +312,16 @@ class WikiClient {
       console.log(`[DRY-RUN] Simulation upload: File:${entry.filename}`);
       return { skipped: true };
     }
+    const isBannerPattern = entry.id.endsWith('_banner_pattern');
+    const isWaxedCopper = entry.id.includes('waxed_') && entry.id.includes('copper');
+    const isStoneVariant = entry.id === 'stone' || entry.id === 'stone_bricks';
+    const isInfested = entry.id.startsWith('infested_');
+    const isOtherDuplicate = 
+      entry.id === 'mossy_stone_bricks' ||
+      entry.id === 'oxidized_cut_copper_slab' ||
+      entry.id === 'petrified_oak_slab' ||
+      entry.id.startsWith('weathered_');
+    const needsIgnoreWarnings = isBannerPattern || isWaxedCopper || isStoneVariant || isInfested || isOtherDuplicate;
     const response = await this.request({}, {
       createFormData: async () => {
         const form = new FormData();
@@ -320,6 +330,9 @@ class WikiClient {
         form.append('filename', entry.filename);
         form.append('comment', `Icone Minecraft ${version} - ${entry.id}`);
         form.append('token', this.csrfToken);
+        if (needsIgnoreWarnings) {
+          form.append('ignorewarnings', '1');
+        }
         form.append(
           'file',
           new Blob([await fs.readFile(entry.filePath)], { type: 'image/png' }),
