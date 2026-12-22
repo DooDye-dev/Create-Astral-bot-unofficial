@@ -4,6 +4,7 @@ const path = require('node:path');
 const version = '1.18.2';
 const outputDirectory = path.resolve('output/item-icons-512');
 const langUrl = `https://assets.mcasset.cloud/${version}/assets/minecraft/lang/en_us.json`;
+const failedUploadsFile = path.resolve('.github/failed-uploads.txt');
 
 const DEFAULT_QUERY_INTERVAL_MS = 2000;
 const DEFAULT_UPLOAD_INTERVAL_MS = 2000;
@@ -406,6 +407,7 @@ async function main() {
   }
 
   const testSend = envBoolean('WIKI_TEST_SEND');
+  const retryFailed = envBoolean('WIKI_RETRY_FAILED');
 
   const manifest = JSON.parse(
     await fs.readFile(path.join(outputDirectory, 'manifest.json'), 'utf8')
@@ -420,10 +422,26 @@ async function main() {
   }
   const lang = await langResponse.json();
 
+  let failedFilenames = null;
+  if (retryFailed) {
+    try {
+      const content = await fs.readFile(failedUploadsFile, 'utf8');
+      failedFilenames = new Set(
+        content.split('\n').map(line => line.trim()).filter(line => line.length > 0)
+      );
+      console.log(`Mode RETRY ÉCHECS: ${failedFilenames.size} fichier(s) en échec précédemment`);
+    } catch {
+      console.warn('Aucun fichier .github/failed-uploads.txt trouvé, tous les fichiers seront traités');
+    }
+  }
+
   const entries = [];
   const names = new Map();
   for (const id of manifest.items) {
     const filename = getWikiFilename(id, lang);
+    if (failedFilenames && !failedFilenames.has(filename)) {
+      continue;
+    }
     if (names.has(filename)) {
       console.warn(`Nom de fichier dupliqué: ${filename} (${names.get(filename)} et ${id}) — ignoré`);
       continue;
@@ -508,6 +526,10 @@ async function main() {
     path.join(outputDirectory, 'wiki-upload-manifest.json'),
     `${JSON.stringify(uploadManifest, null, 2)}\n`
   );
+
+  const remainingFailures = allFailures.map(f => f.filename);
+  await fs.writeFile(failedUploadsFile, `${remainingFailures.join('\n')}\n`);
+  console.log(`Échecs sauvegardés dans .github/failed-uploads.txt (${remainingFailures.length} fichier(s))`);
 
   console.log(`\nEnvoi terminé: ${allUploaded.length} envoyé(s), ${existing.length} déjà présent(s)/doublon(s), ${allFailures.length} échec(s), ${allNotAttempted.length} non tenté(s)`);
 
