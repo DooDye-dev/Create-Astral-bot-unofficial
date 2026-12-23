@@ -3131,6 +3131,7 @@ return {
     ['minecraft:lava_bucket'] = {
         mod = 'Minecraft',
         name = 'Lava Bucket',
+        kubeTooltip = { '&7Shift-Right-click the Drawer Slot to make that slot &cvoid excess items&7.' },
     },
     ['minecraft:powder_snow_bucket'] = {
         mod = 'Minecraft',
@@ -3319,6 +3320,7 @@ return {
     ['minecraft:black_dye'] = {
         mod = 'Minecraft',
         name = 'Black Dye',
+        kubeTooltip = { '&7Shift-Right-click the Drawer Slot to &fhide the label&7.' },
     },
     ['minecraft:bone_meal'] = {
         mod = 'Minecraft',
@@ -4419,5 +4421,41 @@ return {
     ['minecraft:pointed_dripstone'] = {
         mod = 'Minecraft',
         name = 'Pointed Dripstone',
+    },
+    ['createastral:cogwheel_skull'] = {
+        mod = 'Create Astral',
+        kubeTooltip = { '&7Timestop I' },
+    },
+    ['createastral:t1_upgrade'] = {
+        mod = 'Create Astral',
+        kubeTooltip = { '&7Drawer Slot capacity: &a2x' },
+    },
+    ['createastral:t2_upgrade'] = {
+        mod = 'Create Astral',
+        kubeTooltip = { '&7Drawer Slot capacity: &a4x' },
+    },
+    ['createastral:t3_upgrade'] = {
+        mod = 'Create Astral',
+        kubeTooltip = { '&7Drawer Slot capacity: &a16x' },
+    },
+    ['createastral:t4_upgrade'] = {
+        mod = 'Create Astral',
+        kubeTooltip = { '&7Drawer Slot capacity: &a64x' },
+    },
+    ['createastral:t5_upgrade'] = {
+        mod = 'Create Astral',
+        kubeTooltip = { '&7Drawer Slot capacity: &a256x' },
+    },
+    ['createastral:t6_upgrade'] = {
+        mod = 'Create Astral',
+        kubeTooltip = { '&7Drawer Slot capacity: &a1048576x' },
+    },
+    ['extended_drawers:downgrade'] = {
+        mod = 'Extended Drawers',
+        kubeTooltip = { '&7Reduces the Drawer Slot capacity to &c64&7.' },
+    },
+    ['extended_drawers:lock'] = {
+        mod = 'Extended Drawers',
+        kubeTooltip = { '&7Shift-Right-click the Drawer Slot to &elock it&7 to the item inside.' },
     },
 }
