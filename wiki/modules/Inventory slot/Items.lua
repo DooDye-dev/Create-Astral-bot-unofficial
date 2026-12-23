@@ -105,6 +105,8 @@ return {
     ['minecraft:oak_planks'] = {
         mod = 'Minecraft',
         name = 'Oak Planks',
+        shiftt = 'Heloooooooo',
+        showTooltip = true,
     },
     ['minecraft:spruce_planks'] = {
         mod = 'Minecraft',

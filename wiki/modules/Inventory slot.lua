@@ -179,6 +179,7 @@ local function makeItem( frame, args )
 	local description = frame.text
 	local entry = itemDb[id] or {}
 	local mod = entry.mod
+	local shiftt = entry.shiftt
 	local displayName = idToDisplayName( id )
 	local page = mod and (displayName .. ' - ' .. mod) or displayName
 	
@@ -254,6 +255,10 @@ local function makeItem( frame, args )
 	if hasTooltip and mod then
 		local modLine = '&9&o' .. mod
 		description = description and description ~= '' and (description .. '/' .. modLine) or modLine
+	end
+	if hasTooltip and shiftt then
+		local shifttLine = '&2' .. shiftt
+		description = description and description ~= '' and (description .. '/' .. shifttLine) or shifttLine
 	end
 	
 	item:attr{
