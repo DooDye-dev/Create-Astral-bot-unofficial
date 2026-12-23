@@ -13,6 +13,9 @@
 --   image       : fichier image custom unique
 --   images      : tableau de fichiers pour l'animation des frames
 --   showTooltip : true pour forcer l'affichage du tooltip
+--	 shiftt : Affiche le shifttooltip en vert
+--	 info : Affiche une info KubeJS
+--	 advancedt : Affiche une info longue et avancée
 --
 -- Le nom affiché utilise name, puis est déduit de l'ID si ce champ est absent.
 -- ============================================================================
@@ -106,7 +109,15 @@ return {
         mod = 'Minecraft',
         name = 'Oak Planks',
         shiftt = 'Heloooooooo',
-        showTooltip = true,
+        image = 'Oak Planks.png',
+        images = {'Oak Planks.png','Dark Oak Planks.png'},
+        info = 'ijfjiejf',
+        advancedt = 'JSPPPPPPP',
+        food = {
+            hunger = 4,
+            saturation = 6
+        }
+
     },
     ['minecraft:spruce_planks'] = {
         mod = 'Minecraft',
