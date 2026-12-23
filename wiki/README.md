@@ -11,7 +11,7 @@ Tous les items sont référencés par leur **ID officiel** (`namespace:item`), p
 - `createastral:swift_andesite`
 - `createastral:cogwheel_skull`
 
-La base de données centrale `Module:Inventory slot/Items` associe chaque ID officiel à ses informations d'affichage (mod, liens, food, images et tooltips KubeJS). Le nom affiché et la page locale par défaut sont déduits de l'ID ; `link` permet de choisir une autre page locale et `url` un lien externe.
+La base de données centrale `Module:Inventory slot/Items` associe chaque ID officiel à ses informations d'affichage (mod, nom anglais, liens, food, images et tooltips KubeJS). Les 1 100 entrées vanilla sont figées à Minecraft Java 1.18.2. Le nom affiché utilise le champ `name`, avec déduction de l'ID en repli ; `link` permet de choisir une autre page locale et `url` un lien externe.
 
 ### Fichiers
 
@@ -44,6 +44,7 @@ wiki/
 return {
 	["minecraft:apple"] = {
 		mod = "Minecraft",
+		name = "Apple",
 		food = { hunger = 4, saturation = 2.4 },
 	},
 	["minecraft:rotten_flesh"] = {
@@ -115,5 +116,5 @@ kubeTooltip = { "&6Warning", "&fHandle with care" }
 - [x] Templates réécrits
 - [x] Structure Items.lua alignée sur les champs fournis
 - [x] Support de `kubeTooltip`, `image`, `images` et `showTooltip`
-- [ ] Base Items remplie avec les données réelles
-- [ ] Vérification des noms d’affichage pour les items aux noms non dérivables de leur ID
+- [x] Base Items remplie avec les 1 100 items vanilla Java 1.18.2
+- [x] Noms anglais figés à Minecraft Java 1.18.2, y compris les cas non dérivables de l’ID

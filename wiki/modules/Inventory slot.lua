@@ -39,6 +39,10 @@ local APPLESKIN_ICONS = 'https://static.wikia.nocookie.net/createastral/images/2
 local pageName = mw.title.getCurrentTitle().text
 
 local function idToDisplayName( id )
+	local entry = itemDb[id]
+	if entry and type( entry.name ) == 'string' and entry.name ~= '' then
+		return entry.name
+	end
 	if not id:match( ':' ) then
 		return id
 	end
@@ -175,6 +179,7 @@ local function makeItem( frame, args )
 	local description = frame.text
 	local entry = itemDb[id] or {}
 	local mod = entry.mod
+	local shiftt = entry.shiftt
 	local displayName = idToDisplayName( id )
 	local page = mod and (displayName .. ' - ' .. mod) or displayName
 	
@@ -250,6 +255,10 @@ local function makeItem( frame, args )
 	if hasTooltip and mod then
 		local modLine = '&9&o' .. mod
 		description = description and description ~= '' and (description .. '/' .. modLine) or modLine
+	end
+	if hasTooltip and shiftt then
+		local shifttLine = '&2' .. shiftt
+		description = description and description ~= '' and (description .. '/' .. shifttLine) or shifttLine
 	end
 	
 	item:attr{
