@@ -1,0 +1,1 @@
+<includeonly>{{#invoke: UI | craftingTable }}</includeonly><noinclude>{{documentation}}</noinclude>
