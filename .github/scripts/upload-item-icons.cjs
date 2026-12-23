@@ -308,11 +308,41 @@ class WikiClient {
     return existing;
   }
 
+  async deleteOldFile(entry) {
+    if (this.dryRun) return;
+    const oldFilename = entry.filename.replace(' - Minecraft.png', '.png');
+    if (oldFilename === entry.filename) return;
+    try {
+      const checkResponse = await this.request({
+        action: 'query',
+        format: 'json',
+        formatversion: '2',
+        prop: 'imageinfo',
+        titles: `File:${oldFilename}`,
+      });
+      const pages = checkResponse.query?.pages;
+      const page = Array.isArray(pages) ? pages[0] : Object.values(pages || {})[0];
+      const exists = page && !Object.prototype.hasOwnProperty.call(page, 'missing') && !Object.prototype.hasOwnProperty.call(page, 'invalid');
+      if (!exists) return;
+      console.log(`Suppression ancien fichier: File:${oldFilename}`);
+      await this.request({
+        action: 'delete',
+        format: 'json',
+        title: `File:${oldFilename}`,
+        reason: `Remplacé par ${entry.filename}`,
+        token: this.csrfToken,
+      });
+    } catch (error) {
+      console.warn(`Impossible de supprimer ${oldFilename}: ${error.message}`);
+    }
+  }
+
   async upload(entry) {
     if (this.dryRun) {
       console.log(`[DRY-RUN] Simulation upload: File:${entry.filename}`);
       return { skipped: true };
     }
+    await this.deleteOldFile(entry);
     const isBannerPattern = entry.id.endsWith('_banner_pattern');
     const isWaxedCopper = entry.id.includes('waxed_') && entry.id.includes('copper');
     const isStoneVariant = entry.id === 'stone' || entry.id === 'stone_bricks';
