@@ -117,12 +117,6 @@ return {
         url = 'https://mine' .. 'craft.wiki/w/Activator_Rail',
         image = 'Activator Rail.png'
     },
-    ['minecraft:air'] = {
-        mod = 'Minecraft',
-        name = 'Air',
-        url = 'https://mine' .. 'craft.wiki/w/Air',
-        image = 'Air.png'
-    },
     ['minecraft:allium'] = {
         mod = 'Minecraft',
         name = 'Allium',
@@ -6755,12 +6749,6 @@ return {
         name = 'Yellow Terracotta',
         url = 'https://mine' .. 'craft.wiki/w/Yellow_Terracotta',
         image = 'Yellow Terracotta.png'
-    },
-    ['minecraft:yellow_tulip'] = {
-        mod = 'Minecraft',
-        name = 'Yellow Tulip',
-        url = 'https://mine' .. 'craft.wiki/w/Tulip',
-        image = 'Yellow Tulip.png'
     },
     ['minecraft:yellow_wool'] = {
         mod = 'Minecraft',
