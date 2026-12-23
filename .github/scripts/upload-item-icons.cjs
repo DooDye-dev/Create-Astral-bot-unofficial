@@ -23,12 +23,13 @@ function titleCase(value) {
 }
 
 function getWikiFilename(id, lang) {
+  const suffix = ' - Minecraft.png';
   if (id.startsWith('music_disc_')) {
-    return `Music Disc ${titleCase(id.slice('music_disc_'.length))}.png`;
+    return `Music Disc ${titleCase(id.slice('music_disc_'.length))}${suffix}`;
   }
   if (id.endsWith('_banner_pattern')) {
     const prefix = id.slice(0, -'_banner_pattern'.length);
-    return `${titleCase(prefix)} Banner Pattern.png`;
+    return `${titleCase(prefix)} Banner Pattern${suffix}`;
   }
 
   const itemKey = `item.minecraft.${id}`;
@@ -38,9 +39,9 @@ function getWikiFilename(id, lang) {
     if (name === '.' || name === '..' || /[\\/#<>\[\]{}|]/.test(name)) {
       throw new Error(`Nom de fichier invalide pour ${id}: ${name}`);
     }
-    return `${name}.png`;
+    return `${name}${suffix}`;
   }
-  return `${titleCase(id)}.png`;
+  return `${titleCase(id)}${suffix}`;
 }
 
 function sleep(milliseconds) {
