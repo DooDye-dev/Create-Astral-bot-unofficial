@@ -39,6 +39,10 @@ local APPLESKIN_ICONS = 'https://static.wikia.nocookie.net/createastral/images/2
 local pageName = mw.title.getCurrentTitle().text
 
 local function idToDisplayName( id )
+	local entry = itemDb[id]
+	if entry and type( entry.name ) == 'string' and entry.name ~= '' then
+		return entry.name
+	end
 	if not id:match( ':' ) then
 		return id
 	end
