@@ -179,9 +179,11 @@ local function makeItem( frame, args )
 	local description = frame.text
 	local entry = itemDb[id] or {}
 	local mod = entry.mod
-	local shiftt = entry.shiftt
 	local displayName = idToDisplayName( id )
 	local page = mod and (displayName .. ' - ' .. mod) or displayName
+	local shiftt = entry.shiftt
+	local info = entry.info
+	local advancedt = entry.advancedt
 	
 	local img = args.image or frame.image or entry.image
 	if not img or img == '' then
@@ -245,7 +247,7 @@ local function makeItem( frame, args )
 	end
 	local richHtml = #richParts > 0 and table.concat( richParts, '<br>' ) or nil
 
-	local forceTooltip = entry.showTooltip == true
+	local forceTooltip = entry.showTooltip ~= false
 	if forceTooltip and not formattedTitle and title:lower() ~= 'none' then
 		formattedTitle = displayName
 	end
@@ -257,8 +259,14 @@ local function makeItem( frame, args )
 		description = description and description ~= '' and (description .. '/' .. modLine) or modLine
 	end
 	if hasTooltip and shiftt then
-		local shifttLine = '&2' .. shiftt
+		local shifttLine = '&r&2' .. shiftt
 		description = description and description ~= '' and (description .. '/' .. shifttLine) or shifttLine
+	end
+	if hasTooltip and info then
+		description = description and description ~= '' and (description .. '/' .. info) or info
+	end
+	if hasTooltip and advancedt then
+		description = description and description ~= '' and (description .. '/' .. advancedt) or advancedt
 	end
 	
 	item:attr{
