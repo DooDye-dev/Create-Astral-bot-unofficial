@@ -147,7 +147,6 @@
 
 .invslot-item,
 .invslot-item > a:first-child {
-	box-sizing: border-box;
 	position: relative;
 	display: flex;
 	align-items: center;
@@ -179,6 +178,15 @@
 #mw-content-text div.animated.animated-visible > *,
 #mw-content-text div.animated.animated-visible > .animated-subframe > * {
 	display: block;
+}
+/* Slots animés : le display:inline-block imposé à .animated désactive le
+   centrage flex du slot et décale l'icône de 2px right/down. Rétablir
+   inline-flex sur le slot et ses subframes pour centrer l'icône active. */
+#mw-content-text span.invslot.animated,
+#mw-content-text span.animated-subframe {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 }
 .invslot-stacksize {
 	position: absolute;
