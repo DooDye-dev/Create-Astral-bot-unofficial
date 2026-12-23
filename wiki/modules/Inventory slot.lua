@@ -242,8 +242,12 @@ local function makeItem( frame, args )
 	end
 	
 	local kubeTooltip = entry.kubeTooltip
-	if type( kubeTooltip ) == 'table' and #kubeTooltip > 0 then
-		richParts[#richParts + 1] = table.concat( kubeTooltip, '<br>' )
+	if type( kubeTooltip ) == 'table' and kubeTooltip[1] ~= nil then
+		local tooltipLines = {}
+		for _, line in ipairs( kubeTooltip ) do
+			tooltipLines[#tooltipLines + 1] = line
+		end
+		richParts[#richParts + 1] = table.concat( tooltipLines, '<br>' )
 	end
 	local richHtml = #richParts > 0 and table.concat( richParts, '<br>' ) or nil
 
@@ -333,7 +337,7 @@ local function expandImageFrames( frames )
 			expanded.animated = expanded.animated or subframes.animated
 		else
 			local entry = itemDb[frame.name]
-			if entry and type( entry.images ) == 'table' and #entry.images > 0 then
+			if entry and type( entry.images ) == 'table' and entry.images[1] ~= nil then
 				local container = { randomise = frame.randomise, animated = true }
 				for _, image in ipairs( entry.images ) do
 					local imageFrame = cloneTable( frame )
