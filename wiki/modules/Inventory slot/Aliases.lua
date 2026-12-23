@@ -24,10 +24,10 @@ local aliases = {
 	['Any stone-tier block'] = { 'Cobblestone', 'Blackstone', 'Cobbled Deepslate' },
 
 	-- Miscellaeous collections --
-	['Any leaves'] = { 'Oak Leaves', 'Spruce Leaves', 'Birch Leaves', 'Acacia Leaves', 'Jungle Leaves', 'Dark Oak Leaves', 'Mangrove Leaves', 'Cherry Leaves', 'Pale Oak Leaves', 'Poplar Leaves', 'Azalea Leaves', 'Flowering Azalea Leaves' };
-	['Any Egg'] = { 'Egg', 'Blue Egg', 'Brown Egg'};
+	['Any leaves'] = { 'Oak Leaves', 'Spruce Leaves', 'Birch Leaves', 'Acacia Leaves', 'Jungle Leaves', 'Dark Oak Leaves', 'Cherry Leaves', 'Azalea Leaves', 'Flowering Azalea Leaves' };
+	['Any Egg'] = { 'Egg'};
 	['Any copper tools'] = { 'Copper Sword', 'Copper Pickaxe', 'Copper Axe', 'Copper Shovel', 'Copper Hoe' },
-	['Any Chain'] = { 'Iron Chain', 'Copper Chain', 'Exposed Copper Chain', 'Weathered Copper Chain', 'Oxidized Copper Chain', 'Waxed Copper Chain', 'Waxed Exposed Copper Chain', 'Waxed Weathered Copper Chain', 'Waxed Oxidized Copper Chain' };
+
 	['Any Nugget'] = { 'Iron Nugget', 'Gold Nugget', 'Copper Nugget' },
 		
 	-- Display names --
@@ -52,18 +52,8 @@ local aliases = {
 	['Trident'] = { title = '&bTrident', name = 'Trident', text = '/&7 When in Main Hand:/&#160;&29 Attack Damage/&#160;&21.1 Attack Speed'},
 	['Damaged Trident'] = { title = '&bTrident', name = 'Damaged Trident', text = '/&7 When in Main Hand:/&#160;&29 Attack Damage/&#160;&21.1 Attack Speed'},
 	['Trident BE'] = { title = '&bTrident', name = 'Trident', text = '/&9 +8 Attack Damage'},
-	['Mace'] = { title = '&dMace', name = 'Mace', text = '/&7 When in Main Hand:/&#160;&26 Attack Damage/&#160;&20.6 Attack Speed'},
-	['Damaged Mace'] = { title = '&dMace', name = 'Damaged Mace', text = '/&7 When in Main Hand:/&#160;&26 Attack Damage/&#160;&20.6 Attack Speed'},
-	['Mace BE'] = { title = '&dMace', name = 'Mace', text = '/&9 +5 Attack Damage'},
 	["Damaged Elytra"] = { title = "&dElytra", name = "Damaged Elytra" },
 	
-	-- Ominous Bottles --
-    ['Ominous Bottle'] = { title = '&eOminous Bottle', name = 'Ominous Bottle', text = '&9Bad Omen (01:40:00)' },
-    ['Ominous Bottle II'] = { title = '&eOminous Bottle', name = 'Ominous Bottle', text = '&9Bad Omen II (01:40:00)' },
-    ['Ominous Bottle III'] = { title = '&eOminous Bottle', name = 'Ominous Bottle', text = '&9Bad Omen III (01:40:00)' },
-    ['Ominous Bottle IV'] = { title = '&eOminous Bottle', name = 'Ominous Bottle', text = '&9Bad Omen IV (01:40:00)' },
-    ['Ominous Bottle V'] = { title = '&eOminous Bottle', name = 'Ominous Bottle', text = '&9Bad Omen V (01:40:00)' },
-    
 	-- Bedrock and Minecraft Education display names --
 	['Map BE'] = { title = 'Map', name = 'Map BE' },
 	['Buried Treasure Map BE'] = { title = 'Treasure Map', name = 'Buried Treasure Map BE' },
@@ -129,74 +119,11 @@ local aliases = {
 	['Splash Potion of Sharing'] = { text = '&cSharing (1:07)//&5When Applied:/&9+1,3 Love Power', name = 'Splash Potion of Sharing'},
 	['Splash Potion of Sharing Extended'] = { text = '&cSharing (3:00)//&5When Applied:/&9+1,3 Love Power/&8Extended', name = 'Splash Potion of Sharing'},
 	
-	['Air (April Fools\' joke)'] = { title = 'Air', name = 'Air (April Fools\' joke)'},
-	['Dupe Hack'] = { title = 'minecraft:dupe_hack', name = 'Dupe Hack' },
-	['New Thing Banner Pattern'] = { title = '&dBanner Pattern', name = 'New Thing Banner Pattern', text = '&7New Thing'},
-	['La Baguette'] = { text = '/&7When in Main Hand/&#160;&24 Attack Damage/&#160;&21.6 Attack Speed', name = 'La Baguette' },
-	['Damaged La Baguette'] = { title = 'La Baguette', text = '/&7When in Main Hand/&#160;&24 Attack Damage/&#160;&21.6 Attack Speed', name = 'Damaged La Baguette' },
 	
-	['Potato of Knowledge'] = { text = 'Amount: 10', name = 'Potato of Knowledge'},
-	['Potato of Knowledge (Amount 50)'] = { text = 'Amount: 50', name = 'Potato of Knowledge'},
-	['Potato of Knowledge (Amount 100)'] = { text = 'Amount: 100', name = 'Potato of Knowledge'},
-	['Snektato'] = { title = 'Potato', name = 'Snektato'},
-	['Poisonous Potato Hammer'] = { title = '&bPoisonous Potato Hammer', text = '&7Knockback X//&7When in Main Hand/&#160;&211 Attack Damage/&#160;&26 Attack Speed', name = 'Poisonous Potato Hammer'},
-	['Potato Peeler'] = { text = '&a+10.0 Damage to Potato Mobs//&7 When in Main Hand/&#160;&22 Attack Damage/&#160;&25 Attack Speed', name = 'Potato Peeler'},
-	['Damaged Potato Peeler'] = { title = 'Potato Peeler',text = '&a+10.0 Damage to Potato Mobs//&7 When in Main Hand/&#160;&22 Attack Damage/&#160;&25 Attack Speed', name = 'Damaged Potato Peeler'},
-	['Damaged Poisonous Polytra'] = { title = '&aPoisonous Polytra', name = 'Damaged Poisonous Polytra'},
-	['Broken Poisonous Polytra'] = { title = '&aPoisonous Polytra', name = 'Broken Poisonous Polytra' },
-	['Potato Oil'] = { text = '&9It\'s very slippery', name = 'Potato Oil'},
-	['Poisonous Potato Oil'] = { text = '&9It\'s very slippery/&cPoison (0:10)', name = 'Poisonous Potato Oil'},
-	['Potato Oil (Potion)'] = { title = 'Potato Oil', text = '&9It\'s very slippery', name = 'Potato Oil (Potion)'},
-	['Poisonous Potato Oil (Potion)'] = { title = 'Poisonous Potato Oil', text = '&9It\'s very slippery/&cPoison (0:10)', name = 'Poisonous Potato Oil (Potion)'},
-	['Splash Potato Oil'] = { text = '&9It\'s very slippery', name = 'Splash Potato Oil'},
-	['Splash Poisonous Potato Oil'] = { text = '&9It\'s very slippery/&cPoison (0:10)', name = 'Splash Poisonous Potato Oil'},
-	['Lingering Potato Oil'] = { text = '&9It\'s very slippery', name = 'Lingering Potato Oil'},
-	['Lingering Poisonous Potato Oil'] = { text = '&9It\'s very slippery/&cPoison (0:02)', name = 'Lingering Poisonous Potato Oil'},
-	['Arrow of Oilyness'] = { text = '&9It\'s very slippery', name = 'Arrow of Oilyness'},
-	['Arrow of Deadly Oilyness'] = { text = '&9It\'s very slippery/&cPoison (0:01)', name = 'Arrow of Deadly Oilyness'},
 	
-	-- Note: These can't use this module's default color handling because potato peels have no white variant but do include the uncolored variant in recipes
-	['Any Potato Peels'] = { 'Potato Peels', 'Light Gray Potato Peels', 'Gray Potato Peels', 'Black Potato Peels', 'Brown Potato Peels', 'Red Potato Peels', 'Orange Potato Peels', 'Yellow Potato Peels', 'Lime Potato Peels', 'Green Potato Peels', 'Cyan Potato Peels', 'Light Blue Potato Peels', 'Blue Potato Peels', 'Purple Potato Peels', 'Magenta Potato Peels', 'Pink Potato Peels' },
 
-	-- Note: These can't use this module's default armor handling because their tooltips appear different from regular armor
-	['Amber Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&6Armor Trim/&#160Amber Material', name = 'Amber Trim Poisonous Potato Chestplate'},
-	['Amethyst Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&uArmor Trim/&#160Amethyst Material', name = 'Amethyst Trim Poisonous Potato Chestplate'},
-	['Copper Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&zArmor Trim/&#160Copper Material', name = 'Copper Trim Poisonous Potato Chestplate'},
-	['Diamond Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&sArmor Trim/&#160Diamond Material', name = 'Diamond Trim Poisonous Potato Chestplate'},
-	['Emerald Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&qArmor Trim/&#160Emerald Material', name = 'Emerald Trim Poisonous Potato Chestplate'},
-	['Gold Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&pArmor Trim/&#160Gold Material', name = 'Gold Trim Poisonous Potato Chestplate'},
-	['Iron Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&iArmor Trim/&#160Iron Material', name = 'Iron Trim Poisonous Potato Chestplate'},
-	['Lapis Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&tArmor Trim/&#160Lapis Material', name = 'Lapis Trim Poisonous Potato Chestplate'},
-	['Quartz Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&hArmor Trim/&#160Quartz Material', name = 'Quartz Trim Poisonous Potato Chestplate'},
-	['Netherite Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&jArmor Trim/&#160Netherite Material', name = 'Netherite Trim Poisonous Potato Chestplate'},
-	['Redstone Trim Poisonous Potato Chestplate'] = { title = 'Poisonous Potato Chestplate', text = '&7Upgrade:/&#160&yArmor Trim/&#160Redstone Material', name = 'Redstone Trim Poisonous Potato Chestplate'},
 	
-	['Amber Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&6Armor Trim/&#160Amber Material', name = 'Amber Trim Poisonous Pota-Toes'},
-	['Amethyst Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&uArmor Trim/&#160Amethyst Material', name = 'Amethyst Trim Poisonous Pota-Toes'},
-	['Copper Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&zArmor Trim/&#160Copper Material', name = 'Copper Trim Poisonous Pota-Toes'},
-	['Diamond Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&sArmor Trim/&#160Diamond Material', name = 'Diamond Trim Poisonous Pota-Toes'},
-	['Emerald Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&qArmor Trim/&#160Emerald Material', name = 'Emerald Trim Poisonous Pota-Toes'},
-	['Gold Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&pArmor Trim/&#160Gold Material', name = 'Gold Trim Poisonous Pota-Toes'},
-	['Iron Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&iArmor Trim/&#160Iron Material', name = 'Iron Trim Poisonous Pota-Toes'},
-	['Lapis Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&tArmor Trim/&#160Lapis Material', name = 'Lapis Trim Poisonous Pota-Toes'},
-	['Quartz Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&hArmor Trim/&#160Quartz Material', name = 'Quartz Trim Poisonous Pota-Toes'},
-	['Netherite Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&jArmor Trim/&#160Netherite Material', name = 'Netherite Trim Poisonous Pota-Toes'},
-	['Redstone Trim Poisonous Pota-Toes'] = { title = 'Poisonous Pota-Toes', text = '&7Upgrade:/&#160&yArmor Trim/&#160Redstone Material', name = 'Redstone Trim Poisonous Pota-Toes'},
 	
-	["Trophy (April Fools' joke)"] = { title = 'Trophy', name = "Trophy (April Fools' joke)" },
-	['Punch (item)']  = { title = 'Punch', name = 'Punch (item)' },
-	['Build (item)']  = { title = 'Build', name = 'Build (item)' },
-	['Move (item)']  = { title = 'Move', name = 'Move (item)' },
-	['Craft (item)']  = { title = 'Craft', name = 'Craft (item)' },
-	['Sky'] = { title = 'Sky', name = 'Sky (block)'},
-	['Mine'] = { title = '&eMine', name = 'Mine (item)'},
-	['Trophy'] = { title = '&bTrophy', text = 'Golden Cup', name = 'Trophy (April Fools\' joke)'},
-	['Mega Spud Trophy'] = { title = '&bTrophy', text = 'Mega Spud', name = 'Mega Spud Trophy'},
-	['Close But No Medal Trophy'] = { title = '&bTrophy', text = '"Close But No" Medal', name = 'Close But No Medal Trophy'},
-	['Mob Trophy'] = { title = '&dTrophy', name = 'Mob Trophy' },
-	['Displacement Wand'] = { title = '&dDisplacement Wand', text = '&o&5\'Jera Isaz Berkanan\'' , name = 'Displacement Wand'},
-	['Fire Wand'] = { title = '&dFire Wand', text = '&o&5\'Tiwaz Raido\'' , name = 'Fire Wand'},
-	['Wind Wand'] = { title = '&dWind Wand', text = '&o&5\'Kaunan Wunjo Perth Thurisaz\'' , name = 'Wind Wand'},
 
 	-- Story Mode --
 	['Damaged White Pumpkin'] = { title = 'White Pumpkin', name = 'Damaged White Pumpkin' },
@@ -212,24 +139,16 @@ local yellowTooltips = {
 	'Conduit',
 	'Creeper Charge Banner Pattern',
 	'Creeper Head',
-	'Disc Fragment 5',
 	'Dragon\'s Breath',
-	'Echo Shard',
-	'Goat Horn',
 	'Heart of the Sea',
 	'Nautilus Shell',
 	'Ominous Banner',
-	'Piglin Head',
 	'Player Head',
-	'Recovery Compass',
 	'Skeleton Skull',
-	'Sniffer Egg',
 	'Snout Banner Pattern',
 	'Totem of Undying',
 	'Zombie Head',
 	
-	'Mine Ingredient',
-	'Grave',
 }
 for _, name in ipairs( yellowTooltips ) do
 	aliases[name] = { title = '&e', name = name }
@@ -239,14 +158,11 @@ local aquaTooltips = {
 	'Beacon',
 	'Enchanted Book',
 	'Enchanted Golden Apple',
-	'Flow Banner Pattern',
-	'Guster Banner Pattern',
 	'Nether Star',
 	'Skull Charge Banner Pattern',
 	'Thing Banner Pattern',
 	'Wither Skeleton Skull',
 	
-	'Golden Poisonous Potato',
 }
 for _, name in ipairs( aquaTooltips ) do
 	aliases[name] = { title = '&b', name = name }
@@ -260,35 +176,16 @@ local magentaTooltips = {
 	'Dragon Egg',
 	'Dragon Head',
 	'Elytra',
-	'Heavy Core',
 	'Jigsaw Block',
 	'Knowledge Book',
 	'Light',
 	'Repeating Command Block',
 	'Structure Block',
 	'Structure Void',
-	'Test Block',
-	'Test Instance Block',
 	
-	'Enchanted Golden Poisonous Potato',
 }
 for _, name in ipairs( magentaTooltips ) do
 	aliases[name] = { title = '&d', name = name }
-end
-
-local greenTooltips = {
-	'Poisonous Potato Plant',
-	'Potatiesh, Greatstaff of the Peasant',
-	'Big Brain',
-	'Poisonous Polytra',
-	'Powerful Potato',
-	'Vicious Potato',
-	'Mega Spud Spawn Egg',
-	'Blank Disc',
-	'Track Disc',
-}
-for _, name in ipairs( greenTooltips ) do
-	aliases[name] = { title = '&a', name = name }
 end
 
 -- Tools and weapons --
@@ -333,13 +230,6 @@ local tools = {
 	{'Diamond', 'Hoe', 1, 4 },
 	{'Netherite', 'Hoe', 1, 4 },
 	
-	{'Wooden', 'Spear', 1, 1.54 },
-	{'Stone', 'Spear', 2, 1.33 },
-	{'Copper', 'Spear', 2, 1.18 },
-	{'Iron', 'Spear', 3, 1.05 },
-	{'Golden', 'Spear', 1, 1.05 },
-	{'Diamond', 'Spear', 4, 0.95 },
-	{'Netherite', 'Spear', 5, 0.87 }
 }
 
 local materialGroups = {}
@@ -355,7 +245,7 @@ for _, toolProps in ipairs( tools ) do
 	local materialGroup = toolProps[1]:lower()
 	local toolGroup = toolProps[2]:lower()
 	
-	if toolProps[2] ~= 'Sword' and toolProps[2] ~= 'Spear' then
+	if toolProps[2] ~= 'Sword' then
 		if materialGroups[materialGroup] == nil then materialGroups[materialGroup] = {} end
 		table.insert( materialGroups[materialGroup], aliases[aliasName] )
 	end
@@ -375,7 +265,6 @@ end
 local toolsBE = {
 	{'Wooden', 'Sword', 4 },
 	{'Stone', 'Sword', 5 },
-	{'Copper', 'Sword', 5 },
 	{'Iron', 'Sword', 6 },
 	{'Golden', 'Sword', 4 },
 	{'Diamond', 'Sword', 7 },
@@ -383,7 +272,6 @@ local toolsBE = {
 	
 	{'Wooden', 'Pickaxe', 2 },
 	{'Stone', 'Pickaxe', 3 },
-	{'Copper', 'Pickaxe', 3 },
 	{'Iron', 'Pickaxe', 4 },
 	{'Golden', 'Pickaxe', 2 },
 	{'Diamond', 'Pickaxe', 5 },
@@ -391,7 +279,6 @@ local toolsBE = {
 	
 	{'Wooden', 'Axe', 3 },
 	{'Stone', 'Axe', 4 },
-	{'Copper', 'Axe', 4 },
 	{'Iron', 'Axe', 5 },
 	{'Golden', 'Axe', 3 },
 	{'Diamond', 'Axe', 6 },
@@ -399,7 +286,6 @@ local toolsBE = {
 	
 	{'Wooden', 'Shovel', 1 },
 	{'Stone', 'Shovel', 2 },
-	{'Copper', 'Shovel', 2 },
 	{'Iron', 'Shovel', 3 },
 	{'Golden', 'Shovel', 1 },
 	{'Diamond', 'Shovel', 4 },
@@ -407,7 +293,6 @@ local toolsBE = {
 	
 	{'Wooden', 'Hoe', 2 },
 	{'Stone', 'Hoe', 3 },
-	{'Copper', 'Hoe', 3 },
 	{'Iron', 'Hoe', 4 },
 	{'Golden', 'Hoe', 2 },
 	{'Diamond', 'Hoe', 5 },
@@ -459,23 +344,14 @@ local feet = {
 	{'Golden Boots', 1 },
 	{'Diamond Boots', 3, 2 },
 	{'Netherite Boots', 3, 3, 1 },
-	
-	{'Shazboots!', 1 },
+
 }
 
 local body = {
 	{'Leather Horse Armor', 3 },
-	{'Copper Horse Armor', 4 },
 	{'Iron Horse Armor', 5 },
 	{'Golden Horse Armor', 7 },
 	{'Diamond Horse Armor', 11, 2 },
-	{'Netherite Horse Armor', 19, 3, 1 },
-	{'Wolf Armor', 11 },
-	{'Copper Nautilus Armor', 4 },
-	{'Iron Nautilus Armor', 5 },
-	{'Golden Nautilus Armor', 7 },
-	{'Diamond Nautilus Armor', 11, 2 },
-	{'Netherite Nautilus Armor', 19, 3, 1 },
 }
 
 local bodyParts = {
@@ -486,20 +362,6 @@ local bodyParts = {
     {body, "equipped"}
 }
 
-local trimMaterial = {
-	{'Quartz', '&h'},
-	{'Iron', '&i'},
-	{'Netherite', '&j'},
-	{'Redstone', '&y'},
-	{'Copper', '&z'},
-	{'Gold', '&p'},
-	{'Emerald', '&q'},
-	{'Diamond', '&s'},
-	{'Lapis', '&t'},
-	{'Amethyst', '&u'},
-	{'Resin', '&v'},
-}
-
 for _, bodyPart in ipairs(bodyParts) do
     local items = bodyPart[1]
     local bodyPartName = bodyPart[2]
@@ -508,7 +370,7 @@ for _, bodyPart in ipairs(bodyParts) do
         local aliasName = toolProps[1]
         local aliasTitle = toolProps.title or aliasName
         local damagedName
-        if string.find(aliasName, "Horse Armor") or string.find(aliasName, "Nautilus Armor") then
+        if string.find(aliasName, "Horse Armor") then
             damagedName = aliasName 
         else
             damagedName = 'Damaged ' .. aliasName
@@ -522,124 +384,32 @@ for _, bodyPart in ipairs(bodyParts) do
         end
         aliases[aliasName] = { title = aliasTitle, name = aliasName, text = text }
         aliases[damagedName] = { title = aliasTitle, name = damagedName, text = text }
-        if bodyPartName ~= "equipped" then
-			for _, materialType in ipairs( trimMaterial ) do
-	        	local trimName = materialType[1] .. ' Trim ' .. aliasName
-				local trimText = '&7Upgrade:/&#160;' .. materialType[2] .. 'Armor Trim/&#160;' .. materialType[1] .. ' Material/'
-				aliases[trimName] = { title = aliasTitle, name = trimName, text = trimText .. text }
-			end
-		end
     end
 end
 
--- Joke armor tooltips (To keep amber from applying to copper armor since it was added after 24w14potato) --
-local head = {
-	{'Leather Cap', 1 },
-	{'Chainmail Helmet', 2, title = '&eChainmail Helmet' },
-	{'Iron Helmet', 2 },
-	{'Golden Helmet', 2 },
-	{'Diamond Helmet', 3, 2 },
-	{'Netherite Helmet', 3, 3, 1 },
-	{'Turtle Shell', 2 },
-}
-
-local chest = {
-	{'Leather Tunic', 3 },
-	{'Chainmail Chestplate', 5, title = '&eChainmail Chestplate' },
-	{'Iron Chestplate', 6 },
-	{'Golden Chestplate', 5 },
-	{'Diamond Chestplate', 8, 2 },
-	{'Netherite Chestplate', 8, 3, 1 },
-}
-
-local legs = {
-	{'Leather Pants', 2 },
-	{'Chainmail Leggings', 4, title = '&eChainmail Leggings' },
-	{'Iron Leggings', 5 },
-	{'Golden Leggings', 3 },
-	{'Diamond Leggings', 6, 2 },
-	{'Netherite Leggings', 6, 3, 1 },
-}
-
-local feet = {
-	{'Leather Boots', 1 },
-	{'Chainmail Boots', 1, title = '&eChainmail Boots' },
-	{'Iron Boots', 2 },
-	{'Golden Boots', 1 },
-	{'Diamond Boots', 3, 2 },
-	{'Netherite Boots', 3, 3, 1 }
-}
-
-local bodyParts = {
-    {head, "on Head"},
-    {chest, "on Chest"},
-    {legs, "on Legs"},
-    {feet, "on Feet"},
-    {body, "equipped"}
-}
-
-local trimMaterial = {
-	{'Amber', '&6'},
-}
-
-for _, bodyPart in ipairs(bodyParts) do
-    local items = bodyPart[1]
-    local bodyPartName = bodyPart[2]
-    
-    for _, toolProps in ipairs(items) do
-        local aliasName = toolProps[1]
-        local aliasTitle = toolProps.title or aliasName
-        local damagedName
-        if string.find(aliasName, "Horse Armor") or string.find(aliasName, "Nautilus Armor") then
-            damagedName = aliasName 
-        else
-            damagedName = 'Damaged ' .. aliasName
-        end     
-        local text = '/&7When ' .. bodyPartName .. ':/&9+' .. toolProps[2] .. ' Armor/'
-        if toolProps[3] then
-            text = text .. '+' .. toolProps[3] .. ' Armor Toughness/'
-        end
-        if toolProps[4] then
-            text = text .. '+' .. toolProps[4] .. ' Knockback Resistance'
-        end
-        aliases[aliasName] = { title = aliasTitle, name = aliasName, text = text }
-        aliases[damagedName] = { title = aliasTitle, name = damagedName, text = text }
-        if bodyPartName ~= "equipped" then
-			for _, materialType in ipairs( trimMaterial ) do
-	        	local trimName = materialType[1] .. ' Trim ' .. aliasName
-				local trimText = '&7Upgrade:/&#160;' .. materialType[2] .. 'Armor Trim/&#160;' .. materialType[1] .. ' Material/'
-				aliases[trimName] = { title = aliasTitle, name = trimName, text = trimText .. text }
-			end
-        end
-	end
-end
-
-
 -- Lists of item variants --
 local itemVariants = {
-	['Small Flower'] = { 'Oxeye Daisy', 'Cornflower', 'Lily of the Valley', 'Wither Rose', 'Red Tulip', 'Orange Tulip', 'White Tulip', 'Pink Tulip', 'Azure Bluet', 'Allium', 'Blue Orchid', 'Poppy', 'Dandelion', 'Torchflower', 'Closed Eyeblossom', 'Open Eyeblossom', 'Golden Dandelion' },
-	['Eyeblossom'] = { 'Closed Eyeblossom', 'Open Eyeblossom' },
-	['Mushroom'] = { 'Red Mushroom', 'Brown Mushroom', 'Shelf Mushroom' },
+	['Small Flower'] = { 'Oxeye Daisy', 'Cornflower', 'Lily of the Valley', 'Wither Rose', 'Red Tulip', 'Orange Tulip', 'White Tulip', 'Pink Tulip', 'Azure Bluet', 'Allium', 'Blue Orchid', 'Poppy', 'Dandelion' },
+	['Mushroom'] = { 'Red Mushroom', 'Brown Mushroom' },
 	['Quartz Block'] = { 'Block of Quartz', 'Chiseled Quartz Block', 'Quartz Pillar' },
 	['Red Sandstone'] = { 'Red Sandstone', 'Cut Red Sandstone', 'Chiseled Red Sandstone', 'Smooth Red Sandstone' },
 	['Sandstone'] = { 'Sandstone', 'Cut Sandstone', 'Chiseled Sandstone', 'Smooth Sandstone' },
 	['Stone Bricks'] = { 'Stone Bricks', 'Mossy Stone Bricks', 'Cracked Stone Bricks', 'Chiseled Stone Bricks' },
 	['Stone Slab'] = { 'Stone Slab', 'Cobblestone Slab', 'Mossy Cobblestone Slab', 'Smooth Stone Slab', 'Stone Brick Slab', 'Mossy Stone Brick Slab', 
 		'Granite Slab', 'Polished Granite Slab', 'Diorite Slab', 'Polished Diorite Slab', 'Andesite Slab', 'Polished Andesite Slab', 
-		'Cobbled Deepslate Slab', 'Polished Deepslate Slab', 'Deepslate Brick Slab', 'Deepslate Tile Slab', 'Brick Slab', 'Mud Brick Slab', 'Resin Brick Slab',
+		'Cobbled Deepslate Slab', 'Polished Deepslate Slab', 'Deepslate Brick Slab', 'Deepslate Tile Slab', 'Brick Slab',
 		'Sandstone Slab', 'Smooth Sandstone Slab', 'Cut Sandstone Slab', 'Red Sandstone Slab', 'Smooth Red Sandstone Slab', 'Cut Red Sandstone Slab', 'Prismarine Slab', 'Prismarine Brick Slab', 'Dark Prismarine Slab', 
 		'Nether Brick Slab', 'Red Nether Brick Slab', 'Blackstone Slab', 'Polished Blackstone Slab', 'Polished Blackstone Brick Slab', 'End Stone Brick Slab', 'Purpur Slab', 'Quartz Slab', 'Smooth Quartz Slab', 'Petrified Oak Slab' },
 	['Stone Stairs'] = { 'Stone Stairs', 'Cobblestone Stairs', 'Mossy Cobblestone Stairs', 'Stone Brick Stairs', 'Mossy Stone Brick Stairs', 
 		'Granite Stairs', 'Polished Granite Stairs', 'Diorite Stairs', 'Polished Diorite Stairs', 'Andesite Stairs', 'Polished Andesite Stairs', 
-		'Cobbled Deepslate Stairs', 'Polished Deepslate Stairs', 'Deepslate Brick Stairs', 'Deepslate Tile Stairs', 'Brick Stairs', 'Mud Brick Stairs', 'Resin Brick Stairs', 
+		'Cobbled Deepslate Stairs', 'Polished Deepslate Stairs', 'Deepslate Brick Stairs', 'Deepslate Tile Stairs', 'Brick Stairs',
 		'Sandstone Stairs', 'Smooth Sandstone Stairs', 'Red Sandstone Stairs', 'Smooth Red Sandstone Stairs', 'Prismarine Stairs', 'Prismarine Brick Stairs', 'Dark Prismarine Stairs', 
 		'Nether Brick Stairs', 'Red Nether Brick Stairs', 'Blackstone Stairs', 'Polished Blackstone Stairs', 'Polished Blackstone Brick Stairs', 'End Stone Brick Stairs', 'Purpur Stairs', 'Quartz Stairs', 'Smooth Quartz Stairs' },
 	['Wall'] = { 'Cobblestone Wall', 'Mossy Cobblestone Wall', 'Stone Brick Wall', 'Mossy Stone Brick Wall', 'Granite Wall', 'Diorite Wall', 'Andesite Wall', 
-		'Cobbled Deepslate Wall', 'Polished Deepslate Wall', 'Deepslate Brick Wall', 'Deepslate Tile Wall', 'Brick Wall', 'Mud Brick Wall', 'Resin Brick Wall', 'Sandstone Wall', 'Red Sandstone Wall', 'Prismarine Wall', 
+		'Cobbled Deepslate Wall', 'Polished Deepslate Wall', 'Deepslate Brick Wall', 'Deepslate Tile Wall', 'Brick Wall', 'Sandstone Wall', 'Red Sandstone Wall', 'Prismarine Wall',
 		'Nether Brick Wall', 'Red Nether Brick Wall', 'Blackstone Wall', 'Polished Blackstone Wall', 'Polished Blackstone Brick Wall', 'End Stone Brick Wall' },
 	['Purpur Block'] = { 'Purpur Block', 'Purpur Pillar' },
 	['Stone'] = { 'Stone', 'Andesite', 'Granite', 'Diorite', 'Polished Andesite', 'Polished Granite', 'Polished Diorite' },
-	['Resin Block'] = { 'Block of Resin', 'Resin Bricks', 'Chiseled Resin Bricks' },
 	['Tulip'] = { 'Red Tulip', 'Orange Tulip', 'White Tulip', 'Pink Tulip' },
 	['Prismarine'] = { 'Prismarine', 'Prismarine Bricks', 'Dark Prismarine' },
 	['Ore'] = { 'Coal Ore', 'Iron Ore', 'Gold Ore', 'Lapis Lazuli Ore', 'Redstone Ore', 'Emerald Ore', 'Diamond Ore', 'Nether Quartz Ore', 'Nether Gold Ore', 'Deepslate Coal Ore', 
@@ -669,19 +439,20 @@ local copperstuff = {
 	'Cut Copper',
 	'Cut Copper Stairs',
 	'Cut Copper Slab',
-	'Chiseled Copper',
-	'Copper Grate',
-	'Copper Bulb',
 	'Copper Door',
 	'Copper Trapdoor',
 	'Copper Chest',
 	'Copper Bars',
-	'Copper Chain',
-	'Copper Lantern',
-	'Copper Golem Statue',
 	'Lightning Rod',
 }
 local coppervariants = { '', 'Exposed ', 'Weathered ', 'Oxidized ' }
+local copperBaseOnly = {
+	['Copper Door'] = true,
+	['Copper Trapdoor'] = true,
+	['Copper Chest'] = true,
+	['Copper Bars'] = true,
+	['Lightning Rod'] = true,
+}
 for _, copper in ipairs( copperstuff ) do
 	itemVariants['Unwaxed ' .. copper] = {}
 	itemVariants['Waxed ' .. copper] = {}
@@ -690,8 +461,12 @@ for _, copper in ipairs( copperstuff ) do
 		if copper == 'Block of Copper' and coppervariant ~= '' then
 			name = coppervariant .. 'Copper'
 		end
-		table.insert( itemVariants['Unwaxed ' .. copper], name )
-		table.insert( itemVariants['Waxed ' .. copper], 'Waxed ' .. name )
+		if not copperBaseOnly[copper] or coppervariant == '' then
+			table.insert( itemVariants['Unwaxed ' .. copper], name )
+		end
+		if not copperBaseOnly[copper] then
+			table.insert( itemVariants['Waxed ' .. copper], 'Waxed ' .. name )
+		end
 	end
 	itemVariants[copper] = {}
 	for _, copperitem in ipairs( itemVariants['Unwaxed ' .. copper] ) do
@@ -703,8 +478,10 @@ for _, copper in ipairs( copperstuff ) do
 end
 
 for aliasName, aliasItems in pairs( itemVariants ) do
-	aliases['Any ' .. aliasName] = aliasItems
-	aliases['Matching ' .. aliasName] = aliasItems
+	if #aliasItems > 0 then
+		aliases['Any ' .. aliasName] = aliasItems
+		aliases['Matching ' .. aliasName] = aliasItems
+	end
 end
 
 -- Discs --
@@ -734,27 +511,8 @@ local discs = {
 	{ 'Otherside',           'Lena Raine',           'otherside', '&b' },
 	{ 'otherside',           'Lena Raine',           '', '&b' },
 	{ 'Pigstep',             'Lena Raine',           '',          '&b' },
-	{ '5',                   'Samuel Åberg',         '',          '&e' },
-	{ 'Relic',               'Aaron Cherof',         '',          '&e' },
-	{ 'Precipice',           'Aaron Cherof',         '',          '&e' },
-	{ 'Creator',             'Lena Raine',           '',          '&b' },
-	{ 'Creator (Music Box)', 'Lena Raine',           '',          '&e' },
-	{ 'Tears',               'Amos Roddy',           '',          '&e' },
-	{ 'Lava Chicken',        'Hyper Potions',        '',          '&b' },
-	{ 'Bounce',              'fingerspit',           '',          '&e' },
-	{ 'Flurry',              'Hyper Potions',        '',          '&e' },
 	
-	{ 'Beginning 2',         'C418',    		     '',          '&a' },
-	{ 'Moog City 2',         'C418',    		     '',          '&a' },
-	{ 'Floating Trees',      'C418',    		     '',          '&a' },
-	{ 'Mutation',   	     'C418',    		     '',          '&a' },
-	{ 'Home',          	  'fingerspit',    		   '',          '&a' },
-	{ 'Ebb',    		  'fingerspit',    		   '',          '&a' },
-	{ 'Nightly',       	  'fingerspit',    		   '',          '&a' },
-	{ 'Shores',       	  'fingerspit',    		   '',          '&a' },
-	{ 'Memories',		  'fingerspit',    		   '',          '&a' },
 	
-	{ 'And Action!',         'Tone Deaf Rebellion',  '',          '&e' },
 }
 for _, disc in ipairs( discs ) do
     local rarityColor = disc[4]
@@ -767,19 +525,6 @@ for _, disc in ipairs( discs ) do
 	aliases[name] = { title = rarityColor .. 'Music Disc', name = name, text = '&7' .. artist .. ' - ' .. trackname }
 end
 
--- Disc Fragments --
-local disc_fragments = { 
-	{ '5',    },
-}
-for _, disc_fragment in ipairs( disc_fragments ) do
-	local name = 'Disc Fragment ' .. disc_fragment[1]
-	local trackname = disc_fragment[1]
-	if disc_fragment[2] ~= nil then
-		trackname = disc_fragment[2]
-	end
-	aliases[name] = { title = '&eDisc Fragment', name = name, text = '&7Music Disc - ' .. trackname }
-end
-
 -- Paintings --
 local paintings = { 
 	{ 'Kebab med tre pepperoni',    'Kristoffer Zetterstrand', '1x1' },
@@ -788,10 +533,8 @@ local paintings = {
 	{ 'Target Successfully Bombed', 'Kristoffer Zetterstrand', '1x1' },
 	{ 'Paradisträd',                'Kristoffer Zetterstrand', '1x1' },
 	{ 'Wasteland',                  'Kristoffer Zetterstrand', '1x1' },
-	{ 'Meditative',                 'Sarah Boeving',           '1x1' },
 	{ 'Wanderer',                   'Kristoffer Zetterstrand', '1x2' },
 	{ 'Graham',                     'Kristoffer Zetterstrand', '1x2' },
-	{ 'Prairie Ride',               'Sarah Boeving',           '1x2' },
 	{ 'The Pool',                   'Kristoffer Zetterstrand', '2x1' },
 	{ 'Bonjour Monsieur Courbet',   'Kristoffer Zetterstrand', '2x1' },
 	{ 'sunset_dense',               'Kristoffer Zetterstrand', '2x1' },
@@ -803,43 +546,13 @@ local paintings = {
 	{ 'The void',                   'Kristoffer Zetterstrand', '2x2' },
 	{ 'Skull and Roses',            'Kristoffer Zetterstrand', '2x2' },
 	{ 'Wither',                     'Mojang',                  '2x2' },
-	{ 'Baroque',                    'Sarah Boeving',           '2x2' },
-	{ 'Humble',                     'Sarah Boeving',           '2x2' },
-	{ 'Bouquet',                    'Kristoffer Zetterstrand', '3x3' },
-	{ 'Cavebird',                   'Kristoffer Zetterstrand', '3x3' },
-	{ 'Cotán',                      'Kristoffer Zetterstrand', '3x3' },
-	{ 'Endboss',                    'Kristoffer Zetterstrand', '3x3' },
-	{ 'Fern',                       'Kristoffer Zetterstrand', '3x3' },
-	{ 'Owlemons',                   'Kristoffer Zetterstrand', '3x3' },
-	{ 'Sunflowers',                 'Kristoffer Zetterstrand', '3x3' },
-	{ 'Tides',                      'Kristoffer Zetterstrand', '3x3' },
-	{ 'Dennis',                     'Sarah Boeving',           '3x3'},
-	{ 'Backyard',                   'Kristoffer Zetterstrand', '3x4' },
-	{ 'Pond',                       'Kristoffer Zetterstrand', '3x4' },
 	{ 'Fighters',                   'Kristoffer Zetterstrand', '4x2' },
-	{ 'Changing',                   'Kristoffer Zetterstrand', '4x2' },
-	{ 'Finding',                    'Kristoffer Zetterstrand', '4x2' },
-	{ 'Lowmist',                    'Kristoffer Zetterstrand', '4x2' },
-	{ 'Passage',                    'Kristoffer Zetterstrand', '4x2' },
 	{ 'Mortal Coil',                'Kristoffer Zetterstrand', '4x3' },
 	{ 'Kong',                       'Kristoffer Zetterstrand', '4x3' },
 	{ 'Pointer',                    'Kristoffer Zetterstrand', '4x4' },
 	{ 'Pigscene',                   'Kristoffer Zetterstrand', '4x4' },
 	{ 'Skull On Fire',              'Kristoffer Zetterstrand', '4x4' },
-	{ 'Unpacked',                   'Sarah Boeving',           '4x4' },
-	{ 'Orb',                        'Kristoffer Zetterstrand', '4x4' },
-	{ 'Earth',                      'Mojang',                  '2x2' },
-	{ 'Wind',                       'Mojang',                  '2x2' },
-	{ 'Fire',                       'Mojang',                  '2x2' },
-	{ 'Water',                      'Mojang',                  '2x2' },
 	
-	{ 'Tasty Shapes',               'Mr. Potato',              '2x2' },
-	{ 'Self-portrait',              'Mr. Potato',              '2x3' },
-	{ 'Potato',                     'Cris B',                  '4x2' },
-	{ 'In The Spotlight',           'Mr. Potato',              '3x3' },
-	{ 'Hot Potato',                 'Mr. Potato',              '4x4' },
-	{ 'This is not a potato',       'Mr. Potato',              '8x4' },
-	{ 'The Treachery of Potatoes',  'Mr. Potato',              '8x8' }
 }
 for _, painting in ipairs( paintings ) do
 	local name = 'Painting ' .. painting[1]
@@ -850,10 +563,9 @@ for _, painting in ipairs( paintings ) do
 end
 
 -- Damaged items, note it skips tools, weapons, and armor as they are handled above to add the damage tooltip. --
--- Items with rarity (such as Mace and Elytra) are hard-coded in the module's beginning.
+-- Items with rarity (such as Elytra) are hard-coded in the module's beginning.
 local damagedItems = {
 	'Bow',
-	'Brush',
 	'Carrot on a Stick',
 	'Crossbow',
 	'Fishing Rod',
@@ -861,8 +573,6 @@ local damagedItems = {
 	'Shears',
 	'Shield',
 	
-	'Poisonous Potato Chestplate',
-	'Lashing Potato',
 }
 for _, item in ipairs( damagedItems ) do
 	local name = 'Damaged ' .. item
@@ -889,11 +599,9 @@ local patterns = {
 	'Cross',
 	'Fess',
 	'Field Masoned',
-	'Flow',
 	'Flower Charge',
 	'Globe',
 	'Gradient',
-	'Guster',
 	'Inverted Chevron',
 	'Lozenge',
 	'Thing',
@@ -955,10 +663,7 @@ local coloredItems = {
 		'Bed',
 		'Carpet',
 		'Concrete',
-		'Concrete Slab',
-		'Concrete Stairs',
 		'Concrete Powder',
-		'Cushion',
 		'Glazed Terracotta',
 		'Glow Stick',
 		'Hardened $1 Stained Glass',
@@ -969,12 +674,7 @@ local coloredItems = {
 		'Stained Glass Pane',
 		'Stained Glass Pane BE',
 		'Wool',
-		'Wool Slab',
-		'Wool Stairs',
-		'Harness',
 		
-		'$Dyed Bundle',
-		'$Dyed Pocket Jukebox',
 		'$Dyed Candle',
 		'$Stained Terracotta',
 	},
@@ -1039,6 +739,9 @@ for type, items in pairs( coloredItems ) do
 		aliases['Matching ' .. item] = coloredItemAliases
 	end
 end
+aliases['Any Bundle'] = { 'Bundle' }
+aliases['Matching Bundle'] = { 'Bundle' }
+
 -- list of all potions with no effects
 local noEffects = {
 	'Water Bottle',
@@ -1127,10 +830,6 @@ local effects = {
 	{ name = 'the Turtle Master', text = '&cSlowness IV ($1)/&9Resistance III ($1)//&5When Applied:/&c-60% Speed',
 		enhanced = '&cSlowness VI ($1)/&9Resistance IV ($1)//&5When Applied:/&c-90% Speed',
 		durations = { normal = { '00:20', '00:40', '00:20' }, lingering = { '00:05', '00:10', '00:05' }, arrow = {  '00:02', '00:05', '00:02' }}},
-	{ name = 'Oozing', effect = '&cOozing', durations = { normal = { '03:00' }, lingering = { '00:45' }, arrow = { '00:22' }}},
-	{ name = 'Infestation', effect = '&cInfested', durations = { normal = { '03:00' }, lingering = { '00:45' }, arrow = { '00:22' }}},
-	{ name = 'Weaving', effect = '&cWeaving', durations = { normal = { '03:00' }, lingering = { '00:45' }, arrow = { '00:22' }}},
-	{ name = 'Wind Charging', effect = '&cWind Charged', durations = { normal = { '03:00' }, lingering = { '00:45' }, arrow = { '00:22' }}}
 }
 local types = {
 	{name = 'Potion',           durations = 'normal',    text = 'Potion of '},
@@ -1200,73 +899,6 @@ for _, effect in ipairs(effects) do
 	end
 end
 
--- Joke potion tooltips (To keep joke potions from being added to the "Any Potion" list since it should only contain non-joke ones") --
-local jokeEffects = {
-	-- durations are in the order normal, extended, enhanced
-	{ name = 'Big', effect = '&9Big', enhanced = 'II', applied = {'&9+1 Entity Scale', '&9+2 Entity Scale'},
-		durations = { normal = { '03:00', '08:00', '01:30' }, lingering = { '00:45', '02:00', '00:22' }, arrow = { '00:22', '01:00', '00:11' }}},
-	{ name = 'Small', effect = '&9Small', enhanced = 'II', applied = {'&c-0.5 Entity Scale', '&c-1 Entity Scale'},
-		durations = { normal = { '03:00', '08:00', '01:30' }, lingering = { '00:45', '02:00', '00:22' }, arrow = { '00:22', '01:00', '00:11' }}},
-	{ name = 'Sticky', effect = '&9Sticky', durations = { normal = { '01:30' }, lingering = { '00:22' }, arrow = { '00:11' }}}
-}
-for _, effect in ipairs(jokeEffects) do
-	for _, type in ipairs(types) do
-		-- form name, it will be reused
-		local name =  type.text .. effect.name
-		local potionName = {}
-		if type.name == 'Tipped Arrow' then
-		potionName = type.text .. effect.name
-		else
-		potionName = type.text .. effect.name
-		end
-		
-		-- if we have durations, add times
-		if effect.durations then
-			local durations = effect.durations[type.durations]
-			
-			-- turtle master is weird, so just do a fancy string replacement
-			if effect.text then
-				aliases[name] = { name = potionName, text = effect.text:gsub( '%$1', durations[1] ) }
-				aliases[name .. ' Extended'] = { name = potionName, text = effect.text:gsub( '%$1', durations[2] ) .. '/&8Extended' }
-				aliases[name .. ' Enhanced'] = { name = potionName, text = effect.enhanced:gsub( '%$1', durations[3] ) .. '/&8Enhanced' }
-			elseif effect.applied then
-				-- attribute changes by the effect
-				local applied = effect.applied
-				
-				-- we always have normal
-				aliases[name] = { name = potionName, text = string.format( '%s (%s)//&5When Applied:/%s', effect.effect, durations[1], applied[1] ) }
-			
-				-- ensure we have extended
-				if durations[2] then
-					aliases[name .. ' Extended'] = { name = potionName, text = string.format( '%s (%s)//&5When Applied:/%s', effect.effect, durations[2], applied[1] ) .. '/&8Extended' }
-					
-					-- and enhanced
-					if effect.enhanced then
-						aliases[name .. ' Enhanced'] = { name = potionName, text = string.format( '%s %s (%s)//&5When Applied:/%s', effect.effect, effect.enhanced, durations[3], applied[2] ) .. '/&8Enhanced' }
-					end
-				end
-			else
-				-- we always have normal
-				aliases[name] = { name = potionName, text = string.format( '%s (%s)', effect.effect, durations[1] ) }
-			
-				-- ensure we have extended
-				if durations[2] then
-					aliases[name .. ' Extended'] = { name = potionName, text = string.format( '%s (%s)', effect.effect, durations[2] ) .. '/&8Extended' }
-					
-					-- and enhanced
-					if effect.enhanced then
-						aliases[name .. ' Enhanced'] = { name = potionName, text = string.format( '%s %s (%s)', effect.effect, effect.enhanced, durations[3] ) .. '/&8Enhanced' }
-					end
-				end
-			end
-		else
-			-- otherwise its just effect, currently every potion with no duration can be enhanced
-			aliases[name] = { name = potionName, text = effect.effect}
-			aliases[name .. ' Enhanced'] = { name = potionName, text = effect.effect .. ' ' .. effect.enhanced .. '/&8Enhanced' }
-		end
-	end
-end
-
 -- build the any lists
 for item, potionAliases in pairs( potionItems ) do
 	aliases['Any ' .. item] = potionAliases
@@ -1282,11 +914,7 @@ local woodTypes = {
 	    'Jungle',
 	    'Acacia',
         'Dark Oak',
-        'Mangrove',
         'Cherry',
-        'Pale Oak',
-        'Poplar',
-        'Bamboo',
     },
     nether = {
         'Crimson',
@@ -1336,8 +964,6 @@ local woodItems = {
         '$world $wood Pressure Plate',
         '$world $wood Button',
         '$world $wood Sign',
-        '$world $wood Hanging Sign',
-        '$world $wood Shelf',
 
 		-- Both dimensions
 		-- Items with non-wood variants include $wood
@@ -1351,8 +977,6 @@ local woodItems = {
         '$wood Pressure Plate',
         '$wood Button',
         'Sign',
-        'Hanging Sign',
-        'Shelf',
     }
 }
 local woodItemWorld = {}
@@ -1370,17 +994,12 @@ for world, items in pairs(woodItems) do
 end
 
 local woodBadItems = {
-	['Bamboo Sapling'] = 1,
-	['Bamboo Wood'] = 1,
-	['Bamboo Log'] = 1,
-	['Stripped Bamboo Wood'] = 1,
-	['Stripped Bamboo Log'] = 1,
-}
-
-local woodNameMapping = {
-	['Mangrove Sapling'] = 'Mangrove Propagule',
-	['Bamboo Boat'] = 'Bamboo Raft',
-	['Bamboo Boat with Chest'] = 'Bamboo Raft with Chest',
+	['Oak Boat with Chest'] = 1,
+	['Spruce Boat with Chest'] = 1,
+	['Birch Boat with Chest'] = 1,
+	['Jungle Boat with Chest'] = 1,
+	['Acacia Boat with Chest'] = 1,
+	['Dark Oak Boat with Chest'] = 1,
 }
 
 for item, world in pairs(woodItemWorld) do
@@ -1404,11 +1023,6 @@ for item, world in pairs(woodItemWorld) do
 			itemName = wood .. ' ' .. itemName
 		end
 		
-		-- special handling
-		if woodNameMapping[itemName] then
-			itemName = woodNameMapping[itemName]
-		end
-
 		if not woodBadItems[itemName] then
 			table.insert(woodAliases, itemName)
 		end
@@ -1427,89 +1041,5 @@ for level = 0, 15 do
 aliases["Light " .. level] = { title = "&dLight", name = "Light " .. level }
 aliases["Light " .. level .. " BE"] = { title = "Light", name = "Light " .. level .. " BE" }
 end
-
--- Pottery Sherds --
-local pottery_sherds = { 
-	{ 'Angler' },
-	{ 'Arms Up' },
-	{ 'Archer' },
-	{ 'Blade' },
-	{ 'Brewer' },
-	{ 'Burn' },
-	{ 'Danger' },
-	{ 'Explorer' },
-	{ 'Flow' },
-	{ 'Friend' },
-	{ 'Guster' },
-	{ 'Heart' },
-	{ 'Heartbreak' },
-	{ 'Howl' },
-	{ 'Miner' },
-	{ 'Mourner' },
-	{ 'Plenty' },
-	{ 'Prize' },
-	{ 'Scrape' },
-	{ 'Sheaf' },
-	{ 'Shelter' },
-	{ 'Skull' },
-	{ 'Snort' },
-}
-
-local potterySherdAliases = {}
-for _, pottery_sherd in ipairs(pottery_sherds) do
-	local name = pottery_sherd[1] .. ' Pottery Sherd'
-	aliases[name] = { title = '&e' .. name , name = name }
-	table.insert(potterySherdAliases, aliases[name])
-end
-table.insert(potterySherdAliases, 'Brick')
-
-aliases['Any Pottery Sherd'] = potterySherdAliases
-
--- Smithing Templates --
-local smithing_templates = {
-	{ 'Netherite Upgrade',    'Diamond Equipment', 'Netherite Ingot',  '&e' },
-	{ 'Bolt Armor Trim',      'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Coast Armor Trim',     'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Dune Armor Trim',      'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Eye Armor Trim',       'Armor',             'Ingot & Crystals', '&b' },
-	{ 'Flow Armor Trim',      'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Host Armor Trim',      'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Raiser Armor Trim',    'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Rib Armor Trim',       'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Sentry Armor Trim',    'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Shaper Armor Trim',    'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Silence Armor Trim',   'Armor',             'Ingot & Crystals', '&d' },
-	{ 'Snout Armor Trim',     'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Spire Armor Trim',     'Armor',             'Ingot & Crystals', '&b' },
-	{ 'Tide Armor Trim',      'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Vex Armor Trim',       'Armor',             'Ingot & Crystals', '&b' },
-	{ 'Ward Armor Trim',      'Armor',             'Ingot & Crystals', '&b' },
-	{ 'Wayfinder Armor Trim', 'Armor',             'Ingot & Crystals', '&e' },
-	{ 'Wild Armor Trim',      'Armor',             'Ingot & Crystals', '&e' },
-
-}
-local smithing_template_array = {}
-local armor_trims_array = {}
-for _,smithing_template in pairs(smithing_templates) do
-    local rarityColor = smithing_template[4]
-	local current_alias = {
-		title = rarityColor .. smithing_template[1],
-		name = smithing_template[1] .. ' Smithing Template',
-		text = '&7' .. 'Smithing Template' .. '//Applies to:/&#160;&9' .. smithing_template[2] .. '/&7Ingredients:/&#160;&9' .. smithing_template[3],
-	}
-	aliases[smithing_template[1]] = current_alias
-	aliases[smithing_template[1] .. ' Smithing Template'] = current_alias
-	table.insert(smithing_template_array,current_alias)
-	if string.find(smithing_template[1],' Armor Trim$') then
-		table.insert(armor_trims_array,current_alias)
-	end
-end
-aliases['Matching Smithing Template'] = smithing_template_array
-aliases['Any Smithing Template'] = smithing_template_array
-aliases['Matching Armor Trim'] = armor_trims_array
-aliases['Any Armor Trim'] = armor_trims_array
-aliases['Matching Armor Trim Smithing Template'] = armor_trims_array
-aliases['Any Armor Trim Smithing Template'] = armor_trims_array
-
 
 return aliases
