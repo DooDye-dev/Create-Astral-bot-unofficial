@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Astral — MineRender</title>
+<style>
+  html, body { margin: 0; height: 100%; font-family: sans-serif; }
+  #bar { display: flex; gap: 8px; align-items: center; padding: 6px; flex-wrap: wrap; }
+  #render { width: 100%; height: calc(100% - 42px); }
+  #status { font-size: 12px; color: #555; }
+  #status.error { color: #b00020; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <form id="form">
+    <select id="kind">
+      <option value="item">Item</option>
+      <option value="block">Block</option>
+    </select>
+    <input id="id" size="26" placeholder="namespace:nom">
+    <button type="submit">Rendre</button>
+  </form>
+  <span id="status"></span>
+</div>
+<div id="render"></div>
+<script src="https://unpkg.com/minerender@beta/dist/bundle.js"></script>
+<script>
+'use strict';
+
+// Archive ZIP/JAR du mod à uploader à côté de cette page (optionnel).
+// Un jar de mod a assets/ à sa racine : MineRender le lit comme un resource pack.
+const MOD_ARCHIVE = 'mod.jar';
+const MINECRAFT_VERSION = '1.18.2';
+
+const status = document.getElementById('status');
+function setStatus(message, isError) {
+  status.textContent = message;
+  status.className = isError ? 'error' : '';
+}
+
+function parseId(raw) {
+  const parts = raw.split(':');
+  return parts.length === 2
+    ? { namespace: parts[0], name: parts[1] }
+    : { namespace: 'minecraft', name: raw };
+}
+
+async function loadModArchive() {
+  try {
+    const response = await fetch(MOD_ARCHIVE);
+    if (!response.ok) {
+      setStatus('Archive mod absente (' + MOD_ARCHIVE + ') — vanilla seulement.');
+      return;
+    }
+    const source = MineRender.ArchiveAssetSource.blob(await response.blob());
+    MineRender.AssetLoader.addSource('mod', source);
+    setStatus('Assets du mod chargés depuis ' + MOD_ARCHIVE);
+  } catch (error) {
+    setStatus('Archive mod illisible : ' + error.message, true);
+  }
+}
+
+async function main() {
+  const params = new URLSearchParams(location.search);
+  const isBlock = params.has('block');
+  const raw = (isBlock ? params.get('block') : params.get('item')) || 'minecraft:apple';
+  const { namespace, name } = parseId(raw);
+
+  document.getElementById('kind').value = isBlock ? 'block' : 'item';
+  document.getElementById('id').value = raw;
+
+  MineRender.AssetLoader.setVersion(MINECRAFT_VERSION);
+  await loadModArchive();
+
+  const renderer = new MineRender.Renderer({
+    camera: { position: [40, 30, 50], lookingAt: [0, 0, 0] },
+    controls: { enabled: true },
+  });
+  renderer.appendTo(document.getElementById('render'));
+  renderer.start();
+
+  if (isBlock) {
+    const state = await MineRender.BlockStates.get(
+      MineRender.AssetKey.parse('blockstates', namespace + ':' + name)
+    );
+    if (!state) throw new Error('Blockstate introuvable : ' + raw);
+    await renderer.scene.addBlock(state);
+  } else {
+    const model = await MineRender.Models.getMerged(
+      MineRender.AssetKey.parse('models', namespace + ':item/' + name)
+    );
+    if (!model) throw new Error('Modèle introuvable : ' + raw);
+    await renderer.scene.addModel(model, { displayPosition: MineRender.DisplayPosition.GUI });
+  }
+  setStatus(raw + ' — glisse pour tourner, molette pour zoomer.');
+}
+
+document.getElementById('form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const kind = document.getElementById('kind').value;
+  const id = document.getElementById('id').value.trim();
+  location.search = '?' + kind + '=' + encodeURIComponent(id);
+});
+
+main().catch((error) => setStatus(error.message, true));
+</script>
+</body>
+</html>
